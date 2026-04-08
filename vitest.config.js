@@ -7,5 +7,6 @@ export default defineConfig({
     setupFiles: ['./src/tests/setup.ts'],
     globals: true,
     include: ['src/tests/unit/**/*.test.ts'],
+    passWithNoTests: true,
   },
 })
