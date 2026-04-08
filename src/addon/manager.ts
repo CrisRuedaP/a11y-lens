@@ -1,4 +1,7 @@
+import React from "react";
 import { addons, types } from "@storybook/manager-api";
+import { Panel } from "./panel/Panel";
+import { mockProps } from "./state/mockData";
 
 const ADDON_ID = "a11y-lens";
 const PANEL_ID = `${ADDON_ID}/panel`;
@@ -9,7 +12,7 @@ addons.register(ADDON_ID, () => {
     title: "A11y Lens",
     render: ({ active }) => {
       if (!active) return null;
-      return null; // Phase 1 lo reemplaza con el panel real
+      return React.createElement(Panel, mockProps);
     },
   });
 });
