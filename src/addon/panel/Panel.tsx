@@ -57,13 +57,12 @@ function SummaryHeader({ componentName, pattern, issueCount }: { componentName: 
       <span style={{ marginLeft: "auto", fontSize: "12px", color: tokens.textSecondary }}>
         {issueCount === 0 ? "No issues" : `${issueCount} issue${issueCount !== 1 ? "s" : ""}`}
       </span>
-      {/* [Placeholder] SummaryHeader — component name, pattern badge, issue count */}
     </div>
   );
 }
 
-function ImpactBanner({ issueCount }: { issueCount: number }) {
-  if (issueCount === 0) return null;
+function ImpactBanner({ impactSummary, impactDetail }: { impactSummary: string | null; impactDetail: string | null }) {
+  if (!impactSummary) return null;
   return (
     <div style={{
       ...sectionStyle,
@@ -71,10 +70,14 @@ function ImpactBanner({ issueCount }: { issueCount: number }) {
       borderLeft: "3px solid #f0b429",
     }}>
       <div style={labelStyle}>Impact</div>
-      <p style={{ margin: 0, fontSize: "13px", color: tokens.textPrimary }}>
-        {/* [Placeholder] ImpactBanner — shown when issues exist */}
-        This component has accessibility issues that affect real users.
+      <p style={{ margin: 0, fontSize: "13px", color: tokens.textPrimary, fontWeight: 500 }}>
+        {impactSummary}
       </p>
+      {impactDetail && (
+        <p style={{ margin: "4px 0 0", fontSize: "12px", color: tokens.textSecondary }}>
+          {impactDetail}
+        </p>
+      )}
     </div>
   );
 }
@@ -88,7 +91,6 @@ function AccessibilitySnapshotSection({ snapshot }: { snapshot: AccessibilitySna
   return (
     <div style={sectionStyle}>
       <div style={labelStyle}>Accessibility snapshot</div>
-      {/* [Placeholder] AccessibilitySnapshot — role, accessible name, focusable */}
       <table style={{ borderCollapse: "collapse", width: "100%", fontSize: "12px" }}>
         <tbody>
           {rows.map(([key, value]) => (
@@ -103,26 +105,56 @@ function AccessibilitySnapshotSection({ snapshot }: { snapshot: AccessibilitySna
   );
 }
 
+function IssueCard({ issue }: { issue: Issue }) {
+  return (
+    <li style={{
+      padding: "12px",
+      borderRadius: tokens.radius,
+      background: tokens.bgSection,
+      border: `1px solid ${tokens.border}`,
+      fontSize: "13px",
+      color: tokens.textPrimary,
+    }}>
+      <strong style={{ display: "block", marginBottom: "8px" }}>{issue.title}</strong>
+      <p style={{ margin: "0 0 8px", fontSize: "12px", color: tokens.textSecondary }}>{issue.what}</p>
+      <table style={{ borderCollapse: "collapse", width: "100%", fontSize: "12px" }}>
+        <tbody>
+          <tr>
+            <td style={{ color: tokens.textSecondary, paddingRight: "12px", paddingBottom: "4px", whiteSpace: "nowrap", verticalAlign: "top" }}>Who</td>
+            <td style={{ paddingBottom: "4px" }}>{issue.affectedUsers}</td>
+          </tr>
+          <tr>
+            <td style={{ color: tokens.textSecondary, paddingRight: "12px", paddingBottom: "4px", verticalAlign: "top" }}>Experience</td>
+            <td style={{ paddingBottom: "4px" }}>{issue.experience}</td>
+          </tr>
+          <tr>
+            <td style={{ color: tokens.textSecondary, paddingRight: "12px", paddingBottom: "4px", verticalAlign: "top" }}>Why</td>
+            <td style={{ paddingBottom: "4px" }}>{issue.why}</td>
+          </tr>
+          <tr>
+            <td style={{ color: tokens.textSecondary, paddingRight: "12px", verticalAlign: "top" }}>Fix</td>
+            <td>
+              <pre style={{ margin: 0, fontFamily: tokens.fontMono, fontSize: "11px", whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
+                {issue.fix}
+              </pre>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </li>
+  );
+}
+
 function IssueList({ issues }: { issues: Issue[] }) {
   return (
     <div style={sectionStyle}>
       <div style={labelStyle}>Issues</div>
-      {/* [Placeholder] IssueList — issue cards */}
       {issues.length === 0 ? (
         <p style={{ margin: 0, fontSize: "13px", color: tokens.textSecondary }}>No issues detected.</p>
       ) : (
         <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: "8px" }}>
           {issues.map((issue) => (
-            <li key={issue.id} style={{
-              padding: "10px 12px",
-              borderRadius: tokens.radius,
-              background: tokens.bgSection,
-              border: `1px solid ${tokens.border}`,
-              fontSize: "13px",
-              color: tokens.textPrimary,
-            }}>
-              <strong>{issue.title}</strong>
-            </li>
+            <IssueCard key={issue.id} issue={issue} />
           ))}
         </ul>
       )}
@@ -134,7 +166,6 @@ function PatternExpectations({ pattern }: { pattern: Pattern }) {
   return (
     <details style={{ ...sectionStyle, cursor: "pointer" }}>
       <summary style={{ fontSize: "12px", fontWeight: 600, color: tokens.textSecondary, userSelect: "none" }}>
-        {/* [Placeholder] PatternExpectations — collapsible, pattern-specific requirements */}
         Pattern expectations for <code style={{ fontFamily: tokens.fontMono }}>{pattern}</code>
       </summary>
       <p style={{ margin: "8px 0 0", fontSize: "12px", color: tokens.textSecondary }}>
@@ -146,7 +177,7 @@ function PatternExpectations({ pattern }: { pattern: Pattern }) {
 
 // ── Panel ─────────────────────────────────────────────────────────────────────
 
-export function Panel({ componentName, pattern, issues, snapshot }: PanelProps) {
+export function Panel({ componentName, pattern, issues, snapshot, impactSummary, impactDetail }: PanelProps) {
   return (
     <div style={{
       background: tokens.bg,
@@ -156,7 +187,7 @@ export function Panel({ componentName, pattern, issues, snapshot }: PanelProps) 
       color: tokens.textPrimary,
     }}>
       <SummaryHeader componentName={componentName} pattern={pattern} issueCount={issues.length} />
-      <ImpactBanner issueCount={issues.length} />
+      <ImpactBanner impactSummary={impactSummary} impactDetail={impactDetail} />
       <AccessibilitySnapshotSection snapshot={snapshot} />
       <IssueList issues={issues} />
       <PatternExpectations pattern={pattern} />

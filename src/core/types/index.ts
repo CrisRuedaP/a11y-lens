@@ -7,8 +7,10 @@ export interface AccessibilitySnapshot {
 export interface Issue {
   id: string;
   title: string;
-  impact: string;
-  explanation: string;
+  what: string;
+  affectedUsers: string;
+  experience: string;
+  why: string;
   fix: string;
 }
 
@@ -19,4 +21,6 @@ export interface PanelProps {
   pattern: Pattern;
   issues: Issue[];
   snapshot: AccessibilitySnapshot;
+  impactSummary: string | null;
+  impactDetail: string | null;
 }
