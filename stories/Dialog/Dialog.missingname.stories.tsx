@@ -1,15 +1,16 @@
 import type { Meta, StoryObj } from "@storybook/react";
 
-const BrokenDialog = () => (
+const DialogMissingName = () => (
   <div role="dialog">
+    <h2>Confirm deletion</h2>
     <p>Are you sure you want to delete this item?</p>
-    <button>✕</button>
+    <button aria-label="Close dialog">✕</button>
     <button>Cancel</button>
     <button>Delete</button>
   </div>
 );
 
-const meta: Meta = { title: "Dialog/Broken", component: BrokenDialog };
+const meta: Meta = { title: "Dialog/MissingName", component: DialogMissingName };
 export default meta;
 
 export const Default: StoryObj = {};
