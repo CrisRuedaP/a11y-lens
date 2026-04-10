@@ -8,7 +8,7 @@ export const mockDialogMissingName: PanelProps = {
     accessibleName: null,
     focusable: true,
   },
-  impactSummary: "1 issue affecting screen reader users",
+  impactSummary: null,
   impactDetail: null,
   issues: [
     {

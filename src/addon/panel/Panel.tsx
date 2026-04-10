@@ -14,7 +14,8 @@ const tokens = {
   fontMono: "ui-monospace, 'Cascadia Code', 'Source Code Pro', monospace",
   fontSans: "system-ui, -apple-system, sans-serif",
   radius: "6px",
-  gap: "12px",
+  green: "#97C459",
+  coral: "#F0997B",
 };
 
 // ── Shared styles ─────────────────────────────────────────────────────────────
@@ -31,35 +32,56 @@ const labelStyle: React.CSSProperties = {
   letterSpacing: "0.08em",
   textTransform: "uppercase",
   color: tokens.textSecondary,
-  marginBottom: "6px",
+  marginBottom: "4px",
 };
 
-// ── Section placeholders ──────────────────────────────────────────────────────
+// ── SummaryHeader ─────────────────────────────────────────────────────────────
 
-function SummaryHeader({ componentName, pattern, issueCount }: { componentName: string; pattern: Pattern; issueCount: number }) {
+function SummaryHeader({
+  componentName,
+  pattern,
+  issueCount,
+  impactSummary,
+}: {
+  componentName: string;
+  pattern: Pattern;
+  issueCount: number;
+  impactSummary: string | null;
+}) {
+  const hasIssues = issueCount > 0;
+  const statusText = impactSummary ?? (hasIssues
+    ? `${issueCount} issue${issueCount !== 1 ? "s" : ""} found`
+    : "No issues found");
+  const dotColor = hasIssues ? tokens.coral : tokens.green;
+
   return (
-    <div style={{ ...sectionStyle, display: "flex", alignItems: "center", gap: tokens.gap, flexWrap: "wrap" }}>
-      <span style={{ fontWeight: 600, fontSize: "14px", color: tokens.textPrimary }}>
-        {componentName}
-      </span>
-      <span style={{
-        fontSize: "11px",
-        fontWeight: 500,
-        padding: "2px 8px",
-        borderRadius: tokens.radius,
-        background: tokens.bgSection,
-        border: `1px solid ${tokens.border}`,
-        color: tokens.textSecondary,
-        fontFamily: tokens.fontMono,
-      }}>
-        {pattern}
-      </span>
-      <span style={{ marginLeft: "auto", fontSize: "12px", color: tokens.textSecondary }}>
-        {issueCount === 0 ? "No issues" : `${issueCount} issue${issueCount !== 1 ? "s" : ""}`}
-      </span>
+    <div style={{ ...sectionStyle }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "6px" }}>
+        <span style={{ fontWeight: 500, fontSize: "13px", color: tokens.textPrimary }}>
+          {componentName}
+        </span>
+        <span style={{
+          fontSize: "11px",
+          fontWeight: 500,
+          padding: "2px 8px",
+          borderRadius: tokens.radius,
+          background: tokens.bgSection,
+          border: `1px solid ${tokens.border}`,
+          color: tokens.textSecondary,
+          fontFamily: tokens.fontMono,
+        }}>
+          {pattern}
+        </span>
+      </div>
+      <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "12px", color: tokens.textSecondary }}>
+        <span style={{ width: "7px", height: "7px", borderRadius: "50%", background: dotColor, flexShrink: 0, display: "inline-block" }} />
+        {statusText}
+      </div>
     </div>
   );
 }
+
+// ── ImpactBanner ──────────────────────────────────────────────────────────────
 
 function ImpactBanner({ impactSummary, impactDetail }: { impactSummary: string | null; impactDetail: string | null }) {
   if (!impactSummary) return null;
@@ -82,28 +104,50 @@ function ImpactBanner({ impactSummary, impactDetail }: { impactSummary: string |
   );
 }
 
-function AccessibilitySnapshotSection({ snapshot }: { snapshot: AccessibilitySnapshot }) {
-  const rows: [string, string][] = [
-    ["Role", snapshot.role],
-    ["Accessible name", snapshot.accessibleName ?? "(none)"],
-    ["Focusable", snapshot.focusable ? "Yes" : "No"],
-  ];
+// ── AccessibilitySnapshot ─────────────────────────────────────────────────────
+
+function SnapshotCell({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div style={sectionStyle}>
-      <div style={labelStyle}>Accessibility snapshot</div>
-      <table style={{ borderCollapse: "collapse", width: "100%", fontSize: "12px" }}>
-        <tbody>
-          {rows.map(([key, value]) => (
-            <tr key={key}>
-              <td style={{ color: tokens.textSecondary, paddingRight: "16px", paddingBottom: "4px", whiteSpace: "nowrap" }}>{key}</td>
-              <td style={{ color: tokens.textPrimary, fontFamily: tokens.fontMono, paddingBottom: "4px" }}>{value}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <div>
+      <div style={labelStyle}>{label}</div>
+      <div style={{ fontSize: "12px", color: tokens.textPrimary }}>{children}</div>
     </div>
   );
 }
+
+function Indicator({ pass, label }: { pass: boolean; label: string }) {
+  const color = pass ? tokens.green : tokens.coral;
+  const mark = pass ? "✓" : "✕";
+  return (
+    <span style={{ color, fontSize: "11px" }}>
+      {mark}{" "}
+      <span style={{ fontSize: "12px" }}>{label}</span>
+    </span>
+  );
+}
+
+function AccessibilitySnapshotSection({ snapshot }: { snapshot: AccessibilitySnapshot }) {
+  return (
+    <div style={sectionStyle}>
+      <div style={labelStyle}>Accessibility snapshot</div>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "12px", marginTop: "8px" }}>
+        <SnapshotCell label="Role">
+          <span style={{ fontFamily: tokens.fontMono }}>{snapshot.role}</span>
+        </SnapshotCell>
+        <SnapshotCell label="Accessible name">
+          {snapshot.accessibleName !== null
+            ? <Indicator pass={true} label={snapshot.accessibleName || '""'} />
+            : <Indicator pass={false} label="Missing" />}
+        </SnapshotCell>
+        <SnapshotCell label="Focusable">
+          <Indicator pass={snapshot.focusable} label={snapshot.focusable ? "Yes" : "No"} />
+        </SnapshotCell>
+      </div>
+    </div>
+  );
+}
+
+// ── IssueList ─────────────────────────────────────────────────────────────────
 
 function IssueCard({ issue }: { issue: Issue }) {
   return (
@@ -116,7 +160,6 @@ function IssueCard({ issue }: { issue: Issue }) {
       color: tokens.textPrimary,
     }}>
       <strong style={{ display: "block", marginBottom: "8px" }}>{issue.title}</strong>
-      <p style={{ margin: "0 0 8px", fontSize: "12px", color: tokens.textSecondary }}>{issue.what}</p>
       <table style={{ borderCollapse: "collapse", width: "100%", fontSize: "12px" }}>
         <tbody>
           <tr>
@@ -162,6 +205,8 @@ function IssueList({ issues }: { issues: Issue[] }) {
   );
 }
 
+// ── PatternExpectations ───────────────────────────────────────────────────────
+
 function PatternExpectations({ pattern }: { pattern: Pattern }) {
   return (
     <details style={{ ...sectionStyle, cursor: "pointer" }}>
@@ -186,7 +231,12 @@ export function Panel({ componentName, pattern, issues, snapshot, impactSummary,
       fontSize: "13px",
       color: tokens.textPrimary,
     }}>
-      <SummaryHeader componentName={componentName} pattern={pattern} issueCount={issues.length} />
+      <SummaryHeader
+        componentName={componentName}
+        pattern={pattern}
+        issueCount={issues.length}
+        impactSummary={impactSummary}
+      />
       <ImpactBanner impactSummary={impactSummary} impactDetail={impactDetail} />
       <AccessibilitySnapshotSection snapshot={snapshot} />
       <IssueList issues={issues} />
