@@ -14,6 +14,7 @@ export const mockDialogBroken: PanelProps = {
     {
       id: "dialog-no-accessible-name",
       title: "Dialog has no accessible name",
+      severity: "high",
       what: "This dialog has no accessible name.",
       affectedUsers: "Screen reader users",
       experience:
@@ -24,6 +25,7 @@ export const mockDialogBroken: PanelProps = {
     {
       id: "button-no-accessible-name",
       title: "Close button has no accessible name",
+      severity: "medium",
       what: "This button has no accessible name.",
       affectedUsers: "Screen reader users",
       experience:
@@ -48,6 +50,7 @@ export const mockDialogMissingName: PanelProps = {
     {
       id: "dialog-no-accessible-name",
       title: "Dialog has no accessible name",
+      severity: "high",
       what: "This dialog has no accessible name.",
       affectedUsers: "Screen reader users",
       experience:
@@ -72,6 +75,7 @@ export const mockDialogUnlabeledButton: PanelProps = {
     {
       id: "button-no-accessible-name",
       title: "Close button has no accessible name",
+      severity: "medium",
       what: "This button has no accessible name.",
       affectedUsers: "Screen reader users",
       experience:
@@ -109,6 +113,7 @@ export const mockButtonBroken: PanelProps = {
     {
       id: "button-no-accessible-name",
       title: "Button has no accessible name",
+      severity: "medium",
       what: "This button has no accessible name.",
       affectedUsers: "Screen reader users",
       experience:

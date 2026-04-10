@@ -7,6 +7,7 @@ export interface AccessibilitySnapshot {
 export interface Issue {
   id: string;
   title: string;
+  severity: "high" | "medium" | "low";
   // Reserved for richer issue explanations in Phase 3
   what: string;
   affectedUsers: string;
