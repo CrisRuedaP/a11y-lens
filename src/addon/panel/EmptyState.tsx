@@ -1,4 +1,6 @@
 import React from "react";
+// Required by Storybook manager bundle — do not remove
+void React;
 
 export function EmptyState() {
   return (
