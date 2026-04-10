@@ -82,22 +82,16 @@ function SummaryHeader({
 // ── ImpactBanner ──────────────────────────────────────────────────────────────
 
 function ImpactBanner({ impactSummary, impactDetail }: { impactSummary: string | null; impactDetail: string | null }) {
-  if (!impactSummary) return null;
+  if (!impactSummary || !impactDetail) return null;
   return (
     <div style={{
       ...sectionStyle,
-      background: "#fffbf0",
-      borderLeft: "3px solid #f0b429",
+      background: "rgba(240,153,123,0.08)",
+      borderBottom: `1px solid ${tokens.border}`,
     }}>
-      <div style={labelStyle}>Impact</div>
-      <p style={{ margin: 0, fontSize: "13px", color: tokens.textPrimary, fontWeight: 500 }}>
-        {impactSummary}
+      <p style={{ margin: 0, fontSize: "12px", color: tokens.textSecondary }}>
+        {impactDetail}
       </p>
-      {impactDetail && (
-        <p style={{ margin: "4px 0 0", fontSize: "12px", color: tokens.textSecondary }}>
-          {impactDetail}
-        </p>
-      )}
     </div>
   );
 }
@@ -157,31 +151,27 @@ function IssueCard({ issue }: { issue: Issue }) {
       fontSize: "13px",
       color: tokens.textPrimary,
     }}>
-      <strong style={{ display: "block", marginBottom: "8px" }}>{issue.title}</strong>
-      <table style={{ borderCollapse: "collapse", width: "100%", fontSize: "12px" }}>
-        <tbody>
-          <tr>
-            <td style={{ color: tokens.textSecondary, paddingRight: "12px", paddingBottom: "4px", whiteSpace: "nowrap", verticalAlign: "top" }}>Who</td>
-            <td style={{ paddingBottom: "4px" }}>{issue.affectedUsers}</td>
-          </tr>
-          <tr>
-            <td style={{ color: tokens.textSecondary, paddingRight: "12px", paddingBottom: "4px", verticalAlign: "top" }}>Experience</td>
-            <td style={{ paddingBottom: "4px" }}>{issue.experience}</td>
-          </tr>
-          <tr>
-            <td style={{ color: tokens.textSecondary, paddingRight: "12px", paddingBottom: "4px", verticalAlign: "top" }}>Why</td>
-            <td style={{ paddingBottom: "4px" }}>{issue.why}</td>
-          </tr>
-          <tr>
-            <td style={{ color: tokens.textSecondary, paddingRight: "12px", verticalAlign: "top" }}>Fix</td>
-            <td>
-              <pre style={{ margin: 0, fontFamily: tokens.fontMono, fontSize: "11px", whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
-                {issue.fix}
-              </pre>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <strong style={{ display: "block", marginBottom: "10px" }}>{issue.title}</strong>
+      <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+        {(
+          [
+            ["Who", issue.affectedUsers],
+            ["Experience", issue.experience],
+            ["Why", issue.why],
+          ] as [string, string][]
+        ).map(([field, value]) => (
+          <div key={field}>
+            <div style={{ ...labelStyle, marginBottom: "2px" }}>{field}</div>
+            <div style={{ fontSize: "12px", color: tokens.textPrimary }}>{value}</div>
+          </div>
+        ))}
+        <div>
+          <div style={{ ...labelStyle, marginBottom: "2px" }}>Fix</div>
+          <pre style={{ margin: 0, fontFamily: tokens.fontMono, fontSize: "11px", whiteSpace: "pre-wrap", wordBreak: "break-word", color: tokens.textPrimary }}>
+            {issue.fix}
+          </pre>
+        </div>
+      </div>
     </li>
   );
 }
