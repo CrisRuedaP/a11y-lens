@@ -86,10 +86,9 @@ function ImpactBanner({ impactSummary, impactDetail }: { impactSummary: string |
   return (
     <div style={{
       ...sectionStyle,
-      background: "#fffbf0",
-      borderLeft: "3px solid #f0b429",
+      background: "rgba(240,153,123,0.08)",
+      borderBottom: `1px solid ${tokens.border}`,
     }}>
-      <div style={labelStyle}>Impact</div>
       <p style={{ margin: 0, fontSize: "13px", color: tokens.textPrimary, fontWeight: 500 }}>
         {impactSummary}
       </p>
