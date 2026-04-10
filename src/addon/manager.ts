@@ -1,7 +1,6 @@
 import React from "react";
 import { addons, types } from "@storybook/manager-api";
-import { Panel } from "./panel/Panel";
-import { mockDialogBroken } from "./state/mockData";
+import { EmptyState } from "./panel/EmptyState";
 
 const ADDON_ID = "a11y-lens";
 const PANEL_ID = `${ADDON_ID}/panel`;
@@ -13,7 +12,7 @@ addons.register(ADDON_ID, () => {
     render: ({ active }) => {
       if (!active) return null;
       // Phase 2 will replace this with real analysis data
-      return React.createElement(Panel, mockDialogBroken);
+      return React.createElement(EmptyState, null);
     },
   });
 });

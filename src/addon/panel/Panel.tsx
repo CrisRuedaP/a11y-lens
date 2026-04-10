@@ -141,10 +141,16 @@ function AccessibilitySnapshotSection({ snapshot }: { snapshot: AccessibilitySna
 
 // ── IssueList ─────────────────────────────────────────────────────────────────
 
-const severityColor: Record<Issue["severity"], string> = {
+const severityBarColor: Record<Issue["severity"], string> = {
   high: tokens.coral,
   medium: "#FAC775",
   low: tokens.border,
+};
+
+const severityTitleColor: Record<Issue["severity"], string> = {
+  high: "#D85A30",
+  medium: tokens.textPrimary,
+  low: tokens.textPrimary,
 };
 
 function IssueCard({ issue }: { issue: Issue }) {
@@ -163,9 +169,9 @@ function IssueCard({ issue }: { issue: Issue }) {
         alignItems: "stretch",
         borderBottom: `1px solid ${tokens.border}`,
       }}>
-        <div style={{ width: "3px", flexShrink: 0, background: severityColor[issue.severity] }} />
+        <div style={{ width: "3px", flexShrink: 0, background: severityBarColor[issue.severity] }} />
         <div style={{ padding: "10px 12px" }}>
-          <strong style={{ display: "block", fontSize: "13px", marginBottom: "4px" }}>{issue.title}</strong>
+          <strong style={{ display: "block", fontSize: "13px", marginBottom: "4px", color: severityTitleColor[issue.severity] }}>{issue.title}</strong>
           <span style={{
             fontSize: "10px",
             padding: "2px 7px",
