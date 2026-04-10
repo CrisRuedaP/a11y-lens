@@ -1,5 +1,6 @@
 import React from "react";
 import type { AccessibilitySnapshot, Issue, Pattern, PanelProps } from "../../core/types";
+import { patternExpectations } from "../../core/patterns/expectations";
 
 export type { AccessibilitySnapshot, Issue, Pattern, PanelProps };
 
@@ -239,15 +240,19 @@ function IssueList({ issues }: { issues: Issue[] }) {
 // ── PatternExpectations ───────────────────────────────────────────────────────
 
 function PatternExpectations({ pattern }: { pattern: Pattern }) {
+  const expectations = patternExpectations[pattern];
   return (
-    <details style={{ ...sectionStyle, cursor: "pointer" }}>
-      <summary style={{ fontSize: "12px", fontWeight: 600, color: tokens.textSecondary, userSelect: "none" }}>
-        Pattern expectations for <code style={{ fontFamily: tokens.fontMono }}>{pattern}</code>
-      </summary>
-      <p style={{ margin: "8px 0 0", fontSize: "12px", color: tokens.textSecondary }}>
-        Expected requirements for this pattern will appear here.
-      </p>
-    </details>
+    <div style={sectionStyle}>
+      <div style={labelStyle}>Expected behavior — {pattern.toUpperCase()}</div>
+      <ul style={{ margin: "6px 0 0", padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: "4px" }}>
+        {expectations.map((item) => (
+          <li key={item} style={{ display: "flex", gap: "8px", fontSize: "12px", color: tokens.textSecondary }}>
+            <span style={{ flexShrink: 0 }}>–</span>
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
