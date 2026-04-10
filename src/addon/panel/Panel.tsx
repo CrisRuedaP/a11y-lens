@@ -41,17 +41,15 @@ function SummaryHeader({
   componentName,
   pattern,
   issueCount,
-  impactSummary,
 }: {
   componentName: string;
   pattern: Pattern;
   issueCount: number;
-  impactSummary: string | null;
 }) {
   const hasIssues = issueCount > 0;
-  const statusText = impactSummary ?? (hasIssues
-    ? `${issueCount} issue${issueCount !== 1 ? "s" : ""} found`
-    : "No issues found");
+  const statusText = hasIssues
+    ? `${issueCount} issue${issueCount !== 1 ? "s" : ""} affecting screen reader users`
+    : "No issues found";
   const dotColor = hasIssues ? tokens.coral : tokens.green;
 
   return (
@@ -235,7 +233,6 @@ export function Panel({ componentName, pattern, issues, snapshot, impactSummary,
         componentName={componentName}
         pattern={pattern}
         issueCount={issues.length}
-        impactSummary={impactSummary}
       />
       <ImpactBanner impactSummary={impactSummary} impactDetail={impactDetail} />
       <AccessibilitySnapshotSection snapshot={snapshot} />
