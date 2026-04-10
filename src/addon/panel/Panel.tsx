@@ -141,21 +141,53 @@ function AccessibilitySnapshotSection({ snapshot }: { snapshot: AccessibilitySna
 
 // ── IssueList ─────────────────────────────────────────────────────────────────
 
+const severityBarColor: Record<Issue["severity"], string> = {
+  high: tokens.coral,
+  medium: "#FAC775",
+  low: tokens.border,
+};
+
+const severityTitleColor: Record<Issue["severity"], string> = {
+  high: "#D85A30",
+  medium: tokens.textPrimary,
+  low: tokens.textPrimary,
+};
+
 function IssueCard({ issue }: { issue: Issue }) {
   return (
     <li style={{
-      padding: "12px",
       borderRadius: tokens.radius,
       background: tokens.bgSection,
       border: `1px solid ${tokens.border}`,
       fontSize: "13px",
       color: tokens.textPrimary,
+      overflow: "hidden",
     }}>
-      <strong style={{ display: "block", marginBottom: "10px" }}>{issue.title}</strong>
-      <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+      {/* Header: severity bar + title + badge */}
+      <div style={{
+        display: "flex",
+        alignItems: "stretch",
+        borderBottom: `1px solid ${tokens.border}`,
+      }}>
+        <div style={{ width: "3px", flexShrink: 0, background: severityBarColor[issue.severity] }} />
+        <div style={{ padding: "10px 12px" }}>
+          <strong style={{ display: "block", fontSize: "13px", marginBottom: "4px", color: severityTitleColor[issue.severity] }}>{issue.title}</strong>
+          <span style={{
+            fontSize: "10px",
+            padding: "2px 7px",
+            borderRadius: tokens.radius,
+            background: tokens.bg,
+            border: `1px solid ${tokens.border}`,
+            color: tokens.textSecondary,
+          }}>
+            affects {issue.affectedUsers.toLowerCase()}
+          </span>
+        </div>
+      </div>
+      {/* Body: Experience, Why, Fix */}
+      <div style={{ padding: "10px 12px", display: "flex", flexDirection: "column", gap: "10px" }}>
         {(
           [
-            ["Who", issue.affectedUsers],
             ["Experience", issue.experience],
             ["Why", issue.why],
           ] as [string, string][]
@@ -167,7 +199,18 @@ function IssueCard({ issue }: { issue: Issue }) {
         ))}
         <div>
           <div style={{ ...labelStyle, marginBottom: "2px" }}>Fix</div>
-          <pre style={{ margin: 0, fontFamily: tokens.fontMono, fontSize: "11px", whiteSpace: "pre-wrap", wordBreak: "break-word", color: tokens.textPrimary }}>
+          <pre style={{
+            margin: 0,
+            padding: "8px",
+            fontFamily: tokens.fontMono,
+            fontSize: "11px",
+            whiteSpace: "pre-wrap",
+            wordBreak: "break-word",
+            color: tokens.textPrimary,
+            background: tokens.bg,
+            border: `1px solid ${tokens.border}`,
+            borderRadius: tokens.radius,
+          }}>
             {issue.fix}
           </pre>
         </div>
