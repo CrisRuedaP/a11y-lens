@@ -1,6 +1,6 @@
 import React from "react";
 import { addons, types } from "@storybook/manager-api";
-import { EmptyState } from "./panel/EmptyState";
+import { PanelContainer } from "./panel/PanelContainer";
 
 const ADDON_ID = "a11y-lens";
 const PANEL_ID = `${ADDON_ID}/panel`;
@@ -11,8 +11,7 @@ addons.register(ADDON_ID, () => {
     title: "A11y Lens",
     render: ({ active }) => {
       if (!active) return null;
-      // Phase 2 will replace this with real analysis data
-      return React.createElement(EmptyState, null);
+      return React.createElement(PanelContainer, null);
     },
   });
 });
