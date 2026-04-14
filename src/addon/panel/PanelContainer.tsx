@@ -5,12 +5,14 @@ import { EmptyState } from "./EmptyState";
 import { getStoryElement } from "../../core/analyze/getStoryElement";
 import { getSnapshot } from "../../core/analyze/getSnapshot";
 import { detectIssues } from "../../core/analyze/detectIssues";
-import type { AccessibilitySnapshot } from "../../core/types";
+import { mapIssues } from "../../core/explain/mapIssues";
+import type { AccessibilitySnapshot, Issue } from "../../core/types";
 
 export function PanelContainer() {
   const [storyId, setStoryId] = useState<string | null>(null);
   const [snapshot, setSnapshot] = useState<AccessibilitySnapshot | null>(null);
   const [issueIds, setIssueIds] = useState<string[]>([]);
+  const [issues, setIssues] = useState<Issue[]>([]);
 
   useEffect(() => {
     const channel = addons.getChannel();
@@ -21,10 +23,13 @@ export function PanelContainer() {
         const root = getStoryElement();
         if (root) {
           setSnapshot(getSnapshot(root));
-          setIssueIds(detectIssues(root));
+          const detected = detectIssues(root);
+          setIssueIds(detected);
+          setIssues(mapIssues(detected));
         } else {
           setSnapshot(null);
           setIssueIds([]);
+          setIssues([]);
         }
       }, 100);
     };
@@ -73,15 +78,29 @@ export function PanelContainer() {
         Detected issues
       </p>
       {issueIds.length === 0 ? (
-        <p style={{ margin: 0, fontSize: "12px", color: "#6b6b6b", fontFamily: "ui-monospace, monospace" }}>[]</p>
+        <p style={{ margin: "0 0 12px", fontSize: "12px", color: "#6b6b6b", fontFamily: "ui-monospace, monospace" }}>[]</p>
       ) : (
-        <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
+        <ul style={{ margin: "0 0 12px", padding: 0, listStyle: "none" }}>
           {issueIds.map((id) => (
             <li key={id} style={{ fontSize: "12px", fontFamily: "ui-monospace, monospace", color: "#1a1a1a", paddingBottom: "2px" }}>
               – {id}
             </li>
           ))}
         </ul>
+      )}
+      {issues.length > 0 && (
+        <>
+          <p style={{ margin: "0 0 4px", fontSize: "10px", fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: "#6b6b6b" }}>
+            Mapped issues
+          </p>
+          <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
+            {issues.map((issue) => (
+              <li key={issue.id} style={{ fontSize: "12px", color: "#1a1a1a", paddingBottom: "4px" }}>
+                – {issue.title}
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </div>
   );
