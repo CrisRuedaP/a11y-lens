@@ -2,35 +2,55 @@ import React, { useEffect, useState } from "react";
 import { addons } from "@storybook/manager-api";
 import { STORY_RENDERED } from "@storybook/core-events";
 import { EmptyState } from "./EmptyState";
+import { Panel } from "./Panel";
 import { getStoryElement } from "../../core/analyze/getStoryElement";
 import { getSnapshot } from "../../core/analyze/getSnapshot";
 import { detectIssues } from "../../core/analyze/detectIssues";
 import { mapIssues } from "../../core/explain/mapIssues";
-import type { AccessibilitySnapshot, Issue } from "../../core/types";
+import type { AccessibilitySnapshot, Issue, Pattern, PanelProps } from "../../core/types";
+
+const VALID_PATTERNS = new Set<Pattern>(["button", "input", "dialog"]);
+
+function deriveComponentName(storyId: string): string {
+  const segment = storyId.split("-")[0] ?? storyId;
+  return segment.charAt(0).toUpperCase() + segment.slice(1);
+}
+
+function derivePattern(storyId: string): Pattern {
+  const segment = storyId.split("-")[0] as Pattern;
+  return VALID_PATTERNS.has(segment) ? segment : "button";
+}
+
+function buildImpactSummary(issues: Issue[]): string | null {
+  if (issues.length === 0) return null;
+  return `${issues.length} issue${issues.length !== 1 ? "s" : ""} affecting screen reader users`;
+}
 
 export function PanelContainer() {
-  const [storyId, setStoryId] = useState<string | null>(null);
-  const [snapshot, setSnapshot] = useState<AccessibilitySnapshot | null>(null);
-  const [issueIds, setIssueIds] = useState<string[]>([]);
-  const [issues, setIssues] = useState<Issue[]>([]);
+  const [panelProps, setPanelProps] = useState<PanelProps | null>(null);
 
   useEffect(() => {
     const channel = addons.getChannel();
 
-    const onStoryRendered = (id: string) => {
-      setStoryId(id);
+    const onStoryRendered = (storyId: string) => {
       setTimeout(() => {
         const root = getStoryElement();
-        if (root) {
-          setSnapshot(getSnapshot(root));
-          const detected = detectIssues(root);
-          setIssueIds(detected);
-          setIssues(mapIssues(detected));
-        } else {
-          setSnapshot(null);
-          setIssueIds([]);
-          setIssues([]);
+        if (!root) {
+          setPanelProps(null);
+          return;
         }
+
+        const snapshot: AccessibilitySnapshot = getSnapshot(root);
+        const issues: Issue[] = mapIssues(detectIssues(root));
+
+        setPanelProps({
+          componentName: deriveComponentName(storyId),
+          pattern: derivePattern(storyId),
+          snapshot,
+          issues,
+          impactSummary: buildImpactSummary(issues),
+          impactDetail: null,
+        });
       }, 100);
     };
 
@@ -38,70 +58,9 @@ export function PanelContainer() {
     return () => channel.off(STORY_RENDERED, onStoryRendered);
   }, []);
 
-  if (!storyId) {
+  if (!panelProps) {
     return React.createElement(EmptyState, null);
   }
 
-  return (
-    <div style={{
-      padding: "16px",
-      fontFamily: "system-ui, -apple-system, sans-serif",
-      fontSize: "13px",
-      color: "#1a1a1a",
-      background: "#ffffff",
-      minHeight: "100%",
-    }}>
-      <p style={{ margin: "0 0 8px", color: "#6b6b6b", fontSize: "11px", fontFamily: "ui-monospace, monospace" }}>
-        Story: {storyId}
-      </p>
-      {snapshot ? (
-        <table style={{ borderCollapse: "collapse", fontSize: "12px", marginBottom: "12px" }}>
-          <tbody>
-            {(
-              [
-                ["role", snapshot.role],
-                ["accessibleName", snapshot.accessibleName ?? "(none)"],
-                ["focusable", String(snapshot.focusable)],
-              ] as [string, string][]
-            ).map(([key, value]) => (
-              <tr key={key}>
-                <td style={{ color: "#6b6b6b", paddingRight: "16px", paddingBottom: "4px", fontFamily: "ui-monospace, monospace" }}>{key}</td>
-                <td style={{ paddingBottom: "4px", fontFamily: "ui-monospace, monospace" }}>{value}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      ) : (
-        <p style={{ margin: "0 0 12px", color: "#6b6b6b", fontSize: "12px" }}>No element found.</p>
-      )}
-      <p style={{ margin: "0 0 4px", fontSize: "10px", fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: "#6b6b6b" }}>
-        Detected issues
-      </p>
-      {issueIds.length === 0 ? (
-        <p style={{ margin: "0 0 12px", fontSize: "12px", color: "#6b6b6b", fontFamily: "ui-monospace, monospace" }}>[]</p>
-      ) : (
-        <ul style={{ margin: "0 0 12px", padding: 0, listStyle: "none" }}>
-          {issueIds.map((id) => (
-            <li key={id} style={{ fontSize: "12px", fontFamily: "ui-monospace, monospace", color: "#1a1a1a", paddingBottom: "2px" }}>
-              – {id}
-            </li>
-          ))}
-        </ul>
-      )}
-      {issues.length > 0 && (
-        <>
-          <p style={{ margin: "0 0 4px", fontSize: "10px", fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: "#6b6b6b" }}>
-            Mapped issues
-          </p>
-          <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
-            {issues.map((issue) => (
-              <li key={issue.id} style={{ fontSize: "12px", color: "#1a1a1a", paddingBottom: "4px" }}>
-                – {issue.title}
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-    </div>
-  );
+  return <Panel {...panelProps} />;
 }
