@@ -1,8 +1,8 @@
 import React from "react";
-import type { AccessibilitySnapshot, Issue, Pattern, PanelProps } from "../../core/types";
+import type { AccessibilitySnapshot, ExplainedIssue, Pattern, PanelProps } from "../../core/types";
 import { patternExpectations } from "../../core/patterns/expectations";
 
-export type { AccessibilitySnapshot, Issue, Pattern, PanelProps };
+export type { AccessibilitySnapshot, ExplainedIssue, Pattern, PanelProps };
 
 // ── Design tokens ─────────────────────────────────────────────────────────────
 
@@ -47,11 +47,11 @@ function SummaryHeader({
   pattern: Pattern;
   issueCount: number;
 }) {
-  const hasIssues = issueCount > 0;
-  const statusText = hasIssues
+  const hasExplainedIssues = issueCount > 0;
+  const statusText = hasExplainedIssues
     ? `${issueCount} issue${issueCount !== 1 ? "s" : ""} affecting screen reader users`
     : "No issues found";
-  const dotColor = hasIssues ? tokens.coral : tokens.green;
+  const dotColor = hasExplainedIssues ? tokens.coral : tokens.green;
 
   return (
     <div style={{ ...sectionStyle }}>
@@ -140,21 +140,21 @@ function AccessibilitySnapshotSection({ snapshot }: { snapshot: AccessibilitySna
   );
 }
 
-// ── IssueList ─────────────────────────────────────────────────────────────────
+// ── ExplainedIssueList ─────────────────────────────────────────────────────────────────
 
-const severityBarColor: Record<Issue["severity"], string> = {
+const severityBarColor: Record<ExplainedIssue["severity"], string> = {
   high: tokens.coral,
   medium: "#FAC775",
   low: tokens.border,
 };
 
-const severityTitleColor: Record<Issue["severity"], string> = {
+const severityTitleColor: Record<ExplainedIssue["severity"], string> = {
   high: "#D85A30",
   medium: tokens.textPrimary,
   low: tokens.textPrimary,
 };
 
-function IssueCard({ issue }: { issue: Issue }) {
+function ExplainedIssueCard({ issue }: { issue: ExplainedIssue }) {
   return (
     <li style={{
       borderRadius: tokens.radius,
@@ -220,16 +220,16 @@ function IssueCard({ issue }: { issue: Issue }) {
   );
 }
 
-function IssueList({ issues }: { issues: Issue[] }) {
+function ExplainedIssueList({ issues }: { issues: ExplainedIssue[] }) {
   return (
     <div style={sectionStyle}>
-      <div style={labelStyle}>Issues</div>
+      <div style={labelStyle}>ExplainedIssues</div>
       {issues.length === 0 ? (
         <p style={{ margin: 0, fontSize: "13px", color: tokens.textSecondary }}>No issues detected.</p>
       ) : (
         <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: "8px" }}>
           {issues.map((issue) => (
-            <IssueCard key={issue.id} issue={issue} />
+            <ExplainedIssueCard key={issue.issueId} issue={issue} />
           ))}
         </ul>
       )}
@@ -274,7 +274,7 @@ export function Panel({ componentName, pattern, issues, snapshot, impactSummary,
       />
       <ImpactBanner impactSummary={impactSummary} impactDetail={impactDetail} />
       <AccessibilitySnapshotSection snapshot={snapshot} />
-      <IssueList issues={issues} />
+      <ExplainedIssueList issues={issues} />
       <PatternExpectations pattern={pattern} />
     </div>
   );
