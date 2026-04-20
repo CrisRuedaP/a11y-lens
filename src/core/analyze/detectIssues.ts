@@ -73,7 +73,10 @@ export function detectIssues(root: Element, pattern: Pattern): DetectedIssue[] {
   // 1. Buttons without accessible names
   for (const btn of Array.from(root.querySelectorAll("button"))) {
     if (!hasUsefulName(btn)) {
-      add("missing-accessible-name", btn);
+      if (!seen.has("missing-accessible-name")) {
+        seen.add("missing-accessible-name");
+        issues.push({ issueId: "missing-accessible-name", pattern: "button", element: btn });
+      }
       break;
     }
   }
