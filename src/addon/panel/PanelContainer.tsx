@@ -7,7 +7,7 @@ import { getStoryElement } from "../../core/analyze/getStoryElement";
 import { getSnapshot } from "../../core/analyze/getSnapshot";
 import { detectIssues } from "../../core/analyze/detectIssues";
 import { mapIssues } from "../../core/explain/mapIssues";
-import type { AccessibilitySnapshot, Issue, Pattern, PanelProps } from "../../core/types";
+import type { AccessibilitySnapshot, ExplainedIssue, Pattern, PanelProps } from "../../core/types";
 
 const VALID_PATTERNS = new Set<Pattern>(["button", "input", "dialog"]);
 
@@ -21,7 +21,7 @@ function derivePattern(storyId: string): Pattern {
   return VALID_PATTERNS.has(segment) ? segment : "button";
 }
 
-function buildImpactSummary(issues: Issue[]): string | null {
+function buildImpactSummary(issues: ExplainedIssue[]): string | null {
   if (issues.length === 0) return null;
   return `${issues.length} issue${issues.length !== 1 ? "s" : ""} affecting screen reader users`;
 }
@@ -40,12 +40,13 @@ export function PanelContainer() {
           return;
         }
 
+        const pattern = derivePattern(storyId);
         const snapshot: AccessibilitySnapshot = getSnapshot(root);
-        const issues: Issue[] = mapIssues(detectIssues(root));
+        const issues: ExplainedIssue[] = mapIssues(detectIssues(root, pattern));
 
         setPanelProps({
           componentName: deriveComponentName(storyId),
-          pattern: derivePattern(storyId),
+          pattern,
           snapshot,
           issues,
           impactSummary: buildImpactSummary(issues),

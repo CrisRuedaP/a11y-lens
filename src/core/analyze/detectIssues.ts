@@ -1,11 +1,11 @@
+import type { DetectedIssue, Pattern } from "../types";
+
 const hasAlphanumeric = (text: string) => /[a-z0-9]/i.test(text);
 
 function hasUsefulName(el: Element): boolean {
-  // aria-label
   const ariaLabel = el.getAttribute("aria-label")?.trim();
   if (ariaLabel && hasAlphanumeric(ariaLabel)) return true;
 
-  // aria-labelledby
   const labelledBy = el.getAttribute("aria-labelledby");
   if (labelledBy) {
     for (const id of labelledBy.split(/\s+/)) {
@@ -14,7 +14,6 @@ function hasUsefulName(el: Element): boolean {
     }
   }
 
-  // visible text
   const text = el.textContent?.trim() ?? "";
   if (hasAlphanumeric(text)) return true;
 
@@ -38,15 +37,12 @@ function hasDialogName(el: Element): boolean {
 }
 
 function hasAccessibleLabel(input: Element): boolean {
-  // aria-label
   if (input.getAttribute("aria-label")?.trim()) return true;
-  // aria-labelledby
   const labelledBy = input.getAttribute("aria-labelledby");
   if (labelledBy) {
     const doc = input.ownerDocument;
     return labelledBy.split(/\s+/).some((id) => doc.getElementById(id) !== null);
   }
-  // <label for="id">
   const id = input.getAttribute("id");
   if (id) {
     const doc = input.ownerDocument;
@@ -55,21 +51,29 @@ function hasAccessibleLabel(input: Element): boolean {
   return false;
 }
 
-export function detectIssues(root: Element): string[] {
-  const issueIds = new Set<string>();
+export function detectIssues(root: Element, pattern: Pattern): DetectedIssue[] {
+  const issues: DetectedIssue[] = [];
+  const seen = new Set<string>();
+
+  const add = (issueId: string, element: Element | null) => {
+    if (!seen.has(issueId)) {
+      seen.add(issueId);
+      issues.push({ issueId, pattern, element });
+    }
+  };
 
   // 0. Dialog without accessible name
   const dialogEl = root.matches('dialog, [role="dialog"]')
     ? root
     : root.querySelector('dialog, [role="dialog"]');
   if (dialogEl && !hasDialogName(dialogEl)) {
-    issueIds.add("missing-accessible-name");
+    add("missing-accessible-name", dialogEl);
   }
 
   // 1. Buttons without accessible names
   for (const btn of Array.from(root.querySelectorAll("button"))) {
     if (!hasUsefulName(btn)) {
-      issueIds.add("missing-accessible-name");
+      add("missing-accessible-name", btn);
       break;
     }
   }
@@ -77,7 +81,7 @@ export function detectIssues(root: Element): string[] {
   // 2. Inputs without labels
   for (const input of Array.from(root.querySelectorAll("input"))) {
     if (!hasAccessibleLabel(input)) {
-      issueIds.add("missing-label");
+      add("missing-label", input);
       break;
     }
   }
@@ -86,10 +90,10 @@ export function detectIssues(root: Element): string[] {
   for (const el of Array.from(root.querySelectorAll('[role="button"]'))) {
     const tag = el.tagName;
     if ((tag === "DIV" || tag === "SPAN") && el.getAttribute("tabindex") === null) {
-      issueIds.add("non-focusable-interactive");
+      add("non-focusable-interactive", el);
       break;
     }
   }
 
-  return Array.from(issueIds);
+  return issues;
 }
