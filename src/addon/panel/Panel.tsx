@@ -223,7 +223,7 @@ function ExplainedIssueCard({ issue }: { issue: ExplainedIssue }) {
 function ExplainedIssueList({ issues }: { issues: ExplainedIssue[] }) {
   return (
     <div style={sectionStyle}>
-      <div style={labelStyle}>ExplainedIssues</div>
+      <div style={labelStyle}>Issues</div>
       {issues.length === 0 ? (
         <p style={{ margin: 0, fontSize: "13px", color: tokens.textSecondary }}>No issues detected.</p>
       ) : (
