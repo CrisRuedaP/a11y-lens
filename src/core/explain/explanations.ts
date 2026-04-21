@@ -25,7 +25,7 @@ const EXPLANATIONS: Record<string, ExplanationEntry> = {
 
 // Button with visible text — the content is already the label
 <button>Save changes</button>`,
-    severity: "high",
+    severity: "medium",
   },
   "dialog:missing-accessible-name": {
     title: "Dialog has no accessible name",

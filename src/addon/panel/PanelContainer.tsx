@@ -21,9 +21,30 @@ function derivePattern(storyId: string): Pattern {
   return VALID_PATTERNS.has(segment) ? segment : "button";
 }
 
-function buildImpactSummary(issues: ExplainedIssue[]): string | null {
-  if (issues.length === 0) return null;
-  return `${issues.length} issue${issues.length !== 1 ? "s" : ""} affecting screen reader users`;
+const SEVERITY_ORDER: Record<ExplainedIssue["severity"], number> = { high: 0, medium: 1, low: 2 };
+
+function sortBySeverity(issues: ExplainedIssue[]): ExplainedIssue[] {
+  return [...issues].sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]);
+}
+
+function buildImpactSummary(issues: ExplainedIssue[], pattern: Pattern): string | null {
+if (issues.length === 0) return null;
+  if (issues.length === 1) {
+    if (pattern === "dialog") return "1 issue making this dialog unusable for screen reader users";
+    if (pattern === "input") return "1 issue preventing this field from being identified";
+    return "1 issue affecting screen reader users";
+  }
+  return `${issues.length} issues found`;
+}
+
+function buildImpactDetail(issues: ExplainedIssue[]): string | null {
+  if (issues.length < 2) return null;
+  const highCount = issues.filter((i) => i.severity === "high").length;
+  const mediumCount = issues.filter((i) => i.severity === "medium").length;
+  if (highCount > 0 && mediumCount > 0) {
+    return `${highCount} high, ${mediumCount} medium severity`;
+  }
+  return null;
 }
 
 export function PanelContainer() {
@@ -33,6 +54,7 @@ export function PanelContainer() {
     const channel = addons.getChannel();
 
     const onStoryRendered = (storyId: string) => {
+      setPanelProps(null);
       setTimeout(() => {
         const root = getStoryElement();
         if (!root) {
@@ -42,15 +64,16 @@ export function PanelContainer() {
 
         const pattern = derivePattern(storyId);
         const snapshot: AccessibilitySnapshot = getSnapshot(root);
-        const issues: ExplainedIssue[] = mapIssues(detectIssues(root, pattern));
+        const issues: ExplainedIssue[] = sortBySeverity(mapIssues(detectIssues(root, pattern)));
 
+        const impactSummary = buildImpactSummary(issues, pattern);
         setPanelProps({
           componentName: deriveComponentName(storyId),
           pattern,
           snapshot,
           issues,
-          impactSummary: buildImpactSummary(issues),
-          impactDetail: null,
+          impactSummary,
+          impactDetail: buildImpactDetail(issues),
         });
       }, 100);
     };

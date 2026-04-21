@@ -83,7 +83,7 @@ function SummaryHeader({
 // ── ImpactBanner ──────────────────────────────────────────────────────────────
 
 function ImpactBanner({ impactSummary, impactDetail }: { impactSummary: string | null; impactDetail: string | null }) {
-  if (!impactSummary || !impactDetail) return null;
+  if (!impactSummary) return null;
   return (
     <div style={{
       ...sectionStyle,
@@ -91,8 +91,13 @@ function ImpactBanner({ impactSummary, impactDetail }: { impactSummary: string |
       borderBottom: `1px solid ${tokens.border}`,
     }}>
       <p style={{ margin: 0, fontSize: "12px", color: tokens.textSecondary }}>
-        {impactDetail}
+        {impactSummary}
       </p>
+      {impactDetail && (
+        <p style={{ margin: "4px 0 0", fontSize: "11px", color: tokens.textSecondary }}>
+          {impactDetail}
+        </p>
+      )}
     </div>
   );
 }
