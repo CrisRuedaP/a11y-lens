@@ -55,6 +55,7 @@ export function PanelContainer() {
 
     const onStoryRendered = (storyId: string) => {
       setPanelProps(null);
+      // 100ms lets the preview iframe finish rendering before we query the DOM
       setTimeout(() => {
         const root = getStoryElement();
         if (!root) {
