@@ -230,7 +230,7 @@ function ExplainedIssueList({ issues }: { issues: ExplainedIssue[] }) {
     <div style={sectionStyle}>
       <div style={labelStyle}>Issues</div>
       {issues.length === 0 ? (
-        <p style={{ margin: 0, fontSize: "13px", color: tokens.textSecondary }}>No issues detected.</p>
+        <p style={{ margin: 0, fontSize: "13px", color: tokens.textSecondary }}>No issues found.</p>
       ) : (
         <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: "8px" }}>
           {issues.map((issue) => (
@@ -248,7 +248,7 @@ function PatternExpectations({ pattern }: { pattern: Pattern }) {
   const expectations = patternExpectations[pattern];
   return (
     <div style={sectionStyle}>
-      <div style={labelStyle}>Expected behavior — {pattern.toUpperCase()}</div>
+      <div style={labelStyle}>Expected behavior — {pattern}</div>
       <ul style={{ margin: "6px 0 0", padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: "4px" }}>
         {expectations.map((item) => (
           <li key={item} style={{ display: "flex", gap: "8px", fontSize: "12px", color: tokens.textSecondary }}>
