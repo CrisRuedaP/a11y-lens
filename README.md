@@ -1,0 +1,103 @@
+# a11y-lens
+
+This is an early-stage project exploring a different approach to accessibility in Storybook.
+It is not published to npm yet.
+
+Instead of just reporting violations, a11y-lens explains them:
+who is affected, what the experience is like, why it matters,
+and how to fix it.
+
+## The problem
+
+Most accessibility tools are good at detection, but they present issues as
+a compliance checklist. They output messages like
+"Element does not have an accessible name" — technically correct,
+but easy to deprioritize.
+
+The 2026 WebAIM Million report found that 95.9% of the top 1,000,000
+homepages have detectable WCAG failures. The problem is not that
+developers don't know how to fix issues. The problem is prioritization.
+
+a11y-lens addresses this by making the human cost visible
+at the moment the component is built.
+
+## What it shows
+
+For each story in Storybook, the A11y Lens panel shows:
+
+- Detected role and accessible name
+- Focusable state
+- Issues with: who is affected, what they experience, why it matters
+- A copy-pasteable React fix suggestion
+
+Example panel entry for a dialog with no accessible name:
+
+**Issue:** Dialog has no accessible name  
+**Affects:** Screen reader users  
+**Experience:** When the dialog opens, the screen reader announces "dialog" and moves focus inside — but doesn't say what it's about. Users lose the context they need before interacting.  
+**Why it matters:** Without a name, users don't know what the dialog is about before interacting with it.  
+**Fix:**
+```jsx
+<dialog aria-labelledby="dialog-title">
+  <h2 id="dialog-title">Confirm deletion</h2>
+  <p>Are you sure you want to delete this item?</p>
+</dialog>
+```
+
+## When to use it
+
+At the moment, this is a local prototype.
+
+The intended use is during component development in Storybook,
+where it can provide immediate, contextual feedback on accessibility issues.
+
+## Supported patterns
+
+- Button — missing accessible name, non-focusable interactive elements
+- Input — missing label
+- Dialog — missing accessible name
+
+## Running locally
+
+```bash
+git clone https://github.com/CrisRuedaP/a11y-lens
+cd a11y-lens
+pnpm install
+pnpm storybook
+```
+
+Open Storybook at localhost:6006 and navigate to any story.
+The A11y Lens tab appears in the addon panel.
+Switch between broken and fixed stories to see the analysis update.
+
+## Screenshots
+
+<!-- Screenshots here -->
+
+## Roadmap
+
+Core UX improvements:
+
+- Highlight affected element in preview (close the loop: panel → element)
+- Improve multi-issue handling and prioritization
+
+Product direction:
+
+- Publish as a proper Storybook addon (npm)
+- Context-aware dynamic fix suggestions
+
+Explorations:
+
+- Screen reader simulation
+- Visual impairment simulations
+
+## Tech stack
+
+- React + TypeScript + Storybook (Vite)
+- dom-accessibility-api for accessible name computation
+- Vitest for unit and integration tests
+- GitHub Actions for CI
+
+## License
+
+MIT
