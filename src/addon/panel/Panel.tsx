@@ -7,11 +7,11 @@ export type { AccessibilitySnapshot, ExplainedIssue, Pattern, PanelProps };
 // ── Design tokens ─────────────────────────────────────────────────────────────
 
 const tokens = {
-  bg: "#ffffff",
-  bgSection: "#f7f7f7",
-  border: "#e4e4e4",
-  textPrimary: "#1a1a1a",
-  textSecondary: "#6b6b6b",
+  bg: "transparent",
+  bgSection: "rgba(128,128,128,0.05)",
+  border: "rgba(128,128,128,0.2)",
+  textPrimary: "inherit",
+  textSecondary: "inherit",
   fontMono: "ui-monospace, 'Cascadia Code', 'Source Code Pro', monospace",
   fontSans: "system-ui, -apple-system, sans-serif",
   radius: "6px",
@@ -29,7 +29,7 @@ const sectionStyle: React.CSSProperties = {
 
 const labelStyle: React.CSSProperties = {
   fontSize: "10px",
-  fontWeight: 600,
+  fontWeight: 700,
   letterSpacing: "0.08em",
   textTransform: "uppercase",
   color: tokens.textSecondary,
@@ -266,11 +266,9 @@ function PatternExpectations({ pattern }: { pattern: Pattern }) {
 export function Panel({ componentName, pattern, issues, snapshot, impactSummary, impactDetail }: PanelProps) {
   return (
     <div style={{
-      background: tokens.bg,
       minHeight: "100%",
       fontFamily: tokens.fontSans,
       fontSize: "13px",
-      color: tokens.textPrimary,
     }}>
       <SummaryHeader
         componentName={componentName}
