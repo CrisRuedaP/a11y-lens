@@ -64,8 +64,20 @@ export function PanelContainer() {
         }
 
         const pattern = derivePattern(storyId);
-        const snapshot: AccessibilitySnapshot = getSnapshot(root);
-        const issues: ExplainedIssue[] = sortBySeverity(mapIssues(detectIssues(root, pattern)));
+        const detected = detectIssues(root, pattern);
+        const issues: ExplainedIssue[] = sortBySeverity(mapIssues(detected));
+
+        // Dialog pattern: always snapshot the dialog element, not a child.
+        // Other patterns: use the first detected element (the one with the issue).
+        // MVP: uses first detected element.
+        // TODO Phase 5: propagate element through ExplainedIssue
+        // and use issues[0] after severity sort for consistency.
+        const dialogEl = pattern === "dialog"
+          ? root.querySelector('dialog, [role="dialog"]') ?? root
+          : null;
+const firstWithElement = detected.find((d) => d.element);
+        const snapshotElement = dialogEl ?? firstWithElement?.element ?? root;
+        const snapshot: AccessibilitySnapshot = getSnapshot(snapshotElement);
 
         setPanelProps({
           componentName: deriveComponentName(storyId),
