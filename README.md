@@ -72,7 +72,10 @@ Switch between broken and fixed stories to see the analysis update.
 
 ## Screenshots
 
-<!-- Screenshots here -->
+<p align="center">
+  <img src="docs/screenshots/panel-dialog.png" width="800" 
+    alt="A11y Lens panel showing an accessibility issue explanation for a dialog component" />
+</p>
 
 ## Roadmap
 
