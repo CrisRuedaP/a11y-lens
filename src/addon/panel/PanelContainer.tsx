@@ -27,8 +27,8 @@ function sortBySeverity(issues: ExplainedIssue[]): ExplainedIssue[] {
   return [...issues].sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]);
 }
 
-function buildImpactSummary(issues: ExplainedIssue[], pattern: Pattern): string | null {
-if (issues.length === 0) return null;
+function buildStatusText(issues: ExplainedIssue[], pattern: Pattern): string | null {
+  if (issues.length === 0) return "No issues found";
   if (issues.length === 1) {
     if (pattern === "dialog") return "1 issue making this dialog unusable for screen reader users";
     if (pattern === "input") return "1 issue preventing this field from being identified";
@@ -37,7 +37,7 @@ if (issues.length === 0) return null;
   return `${issues.length} issues found`;
 }
 
-function buildImpactDetail(issues: ExplainedIssue[]): string | null {
+function buildImpactSummary(issues: ExplainedIssue[]): string | null {
   if (issues.length < 2) return null;
   const highCount = issues.filter((i) => i.severity === "high").length;
   const mediumCount = issues.filter((i) => i.severity === "medium").length;
@@ -67,14 +67,13 @@ export function PanelContainer() {
         const snapshot: AccessibilitySnapshot = getSnapshot(root);
         const issues: ExplainedIssue[] = sortBySeverity(mapIssues(detectIssues(root, pattern)));
 
-        const impactSummary = buildImpactSummary(issues, pattern);
         setPanelProps({
           componentName: deriveComponentName(storyId),
           pattern,
           snapshot,
           issues,
-          impactSummary,
-          impactDetail: buildImpactDetail(issues),
+          statusText: buildStatusText(issues, pattern),
+          impactSummary: buildImpactSummary(issues),
         });
       }, 100);
     };
