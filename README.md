@@ -57,6 +57,16 @@ where it can provide immediate, contextual feedback on accessibility issues.
 - Input — missing label
 - Dialog — missing accessible name
 
+## How this differs from automated tools
+
+a11y-lens may flag issues that automated tools like axe consider passing.
+
+Automated tools validate whether elements meet technical accessibility rules.
+a11y-lens focuses on how those elements are actually experienced by users.
+
+For example, a button with only an emoji or an input that relies on placeholder text
+may technically pass automated checks, but still create confusion for screen reader users.
+
 ## Running locally
 
 ```bash
