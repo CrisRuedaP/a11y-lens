@@ -42,15 +42,14 @@ function SummaryHeader({
   componentName,
   pattern,
   issueCount,
+  statusText,
 }: {
   componentName: string;
   pattern: Pattern;
   issueCount: number;
+  statusText: string | null;
 }) {
   const hasExplainedIssues = issueCount > 0;
-  const statusText = hasExplainedIssues
-    ? `${issueCount} issue${issueCount !== 1 ? "s" : ""} affecting screen reader users`
-    : "No issues found";
   const dotColor = hasExplainedIssues ? tokens.coral : tokens.green;
 
   return (
@@ -82,7 +81,7 @@ function SummaryHeader({
 
 // ── ImpactBanner ──────────────────────────────────────────────────────────────
 
-function ImpactBanner({ impactSummary, impactDetail }: { impactSummary: string | null; impactDetail: string | null }) {
+function ImpactBanner({ impactSummary }: { impactSummary: string | null }) {
   if (!impactSummary) return null;
   return (
     <div style={{
@@ -93,11 +92,6 @@ function ImpactBanner({ impactSummary, impactDetail }: { impactSummary: string |
       <p style={{ margin: 0, fontSize: "12px", color: tokens.textSecondary }}>
         {impactSummary}
       </p>
-      {impactDetail && (
-        <p style={{ margin: "4px 0 0", fontSize: "11px", color: tokens.textSecondary }}>
-          {impactDetail}
-        </p>
-      )}
     </div>
   );
 }
@@ -263,7 +257,7 @@ function PatternExpectations({ pattern }: { pattern: Pattern }) {
 
 // ── Panel ─────────────────────────────────────────────────────────────────────
 
-export function Panel({ componentName, pattern, issues, snapshot, impactSummary, impactDetail }: PanelProps) {
+export function Panel({ componentName, pattern, issues, snapshot, statusText, impactSummary }: PanelProps) {
   return (
     <div style={{
       minHeight: "100%",
@@ -274,8 +268,9 @@ export function Panel({ componentName, pattern, issues, snapshot, impactSummary,
         componentName={componentName}
         pattern={pattern}
         issueCount={issues.length}
+        statusText={statusText}
       />
-      <ImpactBanner impactSummary={impactSummary} impactDetail={impactDetail} />
+      <ImpactBanner impactSummary={impactSummary} />
       <AccessibilitySnapshotSection snapshot={snapshot} />
       <ExplainedIssueList issues={issues} />
       <PatternExpectations pattern={pattern} />

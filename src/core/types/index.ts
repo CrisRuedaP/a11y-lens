@@ -30,6 +30,6 @@ export interface PanelProps {
   pattern: Pattern;
   issues: ExplainedIssue[];
   snapshot: AccessibilitySnapshot;
+  statusText: string | null;
   impactSummary: string | null;
-  impactDetail: string | null;
 }
