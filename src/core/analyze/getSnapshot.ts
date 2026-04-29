@@ -1,6 +1,8 @@
 import { computeAccessibleName } from "dom-accessibility-api";
 import type { AccessibilitySnapshot } from "../types";
 
+const hasAlphanumeric = (text: string) => /[a-z0-9]/i.test(text);
+
 const PRIMARY_SELECTOR = 'button, input, select, textarea, a[href], dialog, [role]';
 
 const NATURALLY_FOCUSABLE = new Set(["BUTTON", "A", "INPUT", "SELECT", "TEXTAREA"]);
@@ -26,11 +28,14 @@ function isFocusable(el: Element): boolean {
 }
 
 export function getSnapshot(root: Element): AccessibilitySnapshot {
-  const el = root.querySelector(PRIMARY_SELECTOR) ?? root;
-  const name = computeAccessibleName(el);
+  const el = root.matches(PRIMARY_SELECTOR)
+    ? root
+    : root.querySelector(PRIMARY_SELECTOR) ?? root;
+const rawName = computeAccessibleName(el).trim();
+  const name = rawName && hasAlphanumeric(rawName) ? rawName : null;
   return {
     role: getRole(el),
-    accessibleName: name.trim() || null,
+    accessibleName: name,
     focusable: isFocusable(el),
   };
 }

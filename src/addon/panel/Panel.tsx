@@ -118,11 +118,12 @@ function Indicator({ pass, label }: { pass: boolean; label: string }) {
   );
 }
 
-function AccessibilitySnapshotSection({ snapshot }: { snapshot: AccessibilitySnapshot }) {
+function AccessibilitySnapshotSection({ snapshot, pattern }: { snapshot: AccessibilitySnapshot; pattern: Pattern }) {
+  const showFocusable = pattern !== "dialog";
   return (
     <div style={sectionStyle}>
       <div style={labelStyle}>Accessibility snapshot</div>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "12px", marginTop: "8px" }}>
+      <div style={{ display: "grid", gridTemplateColumns: showFocusable ? "1fr 1fr 1fr" : "1fr 1fr", gap: "12px", marginTop: "8px" }}>
         <SnapshotCell label="Role">
           <span style={{ fontFamily: tokens.fontMono }}>{snapshot.role}</span>
         </SnapshotCell>
@@ -131,9 +132,11 @@ function AccessibilitySnapshotSection({ snapshot }: { snapshot: AccessibilitySna
             ? <Indicator pass={true} label={snapshot.accessibleName || '""'} />
             : <Indicator pass={false} label="Missing" />}
         </SnapshotCell>
-        <SnapshotCell label="Focusable">
-          <Indicator pass={snapshot.focusable} label={snapshot.focusable ? "Yes" : "No"} />
-        </SnapshotCell>
+        {showFocusable && (
+          <SnapshotCell label="Focusable">
+            <Indicator pass={snapshot.focusable} label={snapshot.focusable ? "Yes" : "No"} />
+          </SnapshotCell>
+        )}
       </div>
     </div>
   );
@@ -271,7 +274,7 @@ export function Panel({ componentName, pattern, issues, snapshot, statusText, im
         statusText={statusText}
       />
       <ImpactBanner impactSummary={impactSummary} />
-      <AccessibilitySnapshotSection snapshot={snapshot} />
+      <AccessibilitySnapshotSection snapshot={snapshot} pattern={pattern} />
       <ExplainedIssueList issues={issues} />
       <PatternExpectations pattern={pattern} />
     </div>
