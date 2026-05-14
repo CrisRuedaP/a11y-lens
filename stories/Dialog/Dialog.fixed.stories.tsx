@@ -10,7 +10,7 @@ const FixedDialog = () => (
   </dialog>
 );
 
-const meta: Meta = { title: "Dialog/Fixed", component: FixedDialog };
+const meta: Meta = { title: "Dialog/Fixed", component: FixedDialog, parameters: { a11yLens: { pattern: "dialog" } } };
 export default meta;
 
 export const Default: StoryObj = {};

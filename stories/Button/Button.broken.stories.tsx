@@ -11,7 +11,7 @@ const BrokenButton = () => (
   </div>
 );
 
-const meta: Meta = { title: "Button/Broken", component: BrokenButton };
+const meta: Meta = { title: "Button/Broken", component: BrokenButton, parameters: { a11yLens: { pattern: "button" } } };
 export default meta;
 
 export const Default: StoryObj = {};

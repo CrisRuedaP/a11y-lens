@@ -10,7 +10,7 @@ const DialogUnlabeledButton = () => (
   </div>
 );
 
-const meta: Meta = { title: "Dialog/UnlabeledButton", component: DialogUnlabeledButton };
+const meta: Meta = { title: "Dialog/UnlabeledButton", component: DialogUnlabeledButton, parameters: { a11yLens: { pattern: "dialog" } } };
 export default meta;
 
 export const Default: StoryObj = {};

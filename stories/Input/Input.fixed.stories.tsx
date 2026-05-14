@@ -10,7 +10,7 @@ const FixedInput = () => (
   </div>
 );
 
-const meta: Meta = { title: "Input/Fixed", component: FixedInput };
+const meta: Meta = { title: "Input/Fixed", component: FixedInput, parameters: { a11yLens: { pattern: "input" } } };
 export default meta;
 
 export const Default: StoryObj = {};
