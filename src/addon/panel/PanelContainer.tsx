@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { addons } from "@storybook/manager-api";
+import { addons, useParameter } from "@storybook/manager-api";
 import { STORY_RENDERED } from "@storybook/core-events";
 import { EmptyState } from "./EmptyState";
 import { Panel } from "./Panel";
@@ -49,6 +49,7 @@ function buildImpactSummary(issues: ExplainedIssue[]): string | null {
 
 export function PanelContainer() {
   const [panelProps, setPanelProps] = useState<PanelProps | null>(null);
+  const a11yLensParams = useParameter<{ pattern?: Pattern }>("a11yLens", {});
 
   useEffect(() => {
     const channel = addons.getChannel();
@@ -63,7 +64,7 @@ export function PanelContainer() {
           return;
         }
 
-        const pattern = derivePattern(storyId);
+        const pattern = a11yLensParams?.pattern ?? derivePattern(storyId);
         const detected = detectIssues(root, pattern);
         const issues: ExplainedIssue[] = sortBySeverity(mapIssues(detected));
 
@@ -92,7 +93,7 @@ const firstWithElement = detected.find((d) => d.element);
 
     channel.on(STORY_RENDERED, onStoryRendered);
     return () => channel.off(STORY_RENDERED, onStoryRendered);
-  }, []);
+  }, [a11yLensParams]);
 
   if (!panelProps) {
     return React.createElement(EmptyState, null);

@@ -10,7 +10,7 @@ const DialogMissingName = () => (
   </div>
 );
 
-const meta: Meta = { title: "Dialog/MissingName", component: DialogMissingName };
+const meta: Meta = { title: "Dialog/MissingName", component: DialogMissingName, parameters: { a11yLens: { pattern: "dialog" } } };
 export default meta;
 
 export const Default: StoryObj = {};

@@ -11,7 +11,7 @@ const FixedButton = () => (
   </div>
 );
 
-const meta: Meta = { title: "Button/Fixed", component: FixedButton };
+const meta: Meta = { title: "Button/Fixed", component: FixedButton, parameters: { a11yLens: { pattern: "button" } } };
 export default meta;
 
 export const Default: StoryObj = {};
