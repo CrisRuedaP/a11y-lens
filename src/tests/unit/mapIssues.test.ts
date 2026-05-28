@@ -13,6 +13,7 @@ describe("mapIssues", () => {
     ];
     const result = mapIssues(detected);
     expect(result).toHaveLength(1);
+    expect(result[0].element).toBeNull();
     expect(result[0].title).toBe("Dialog has no accessible name");
   });
 
@@ -22,6 +23,7 @@ describe("mapIssues", () => {
     ];
     const result = mapIssues(detected);
     expect(result).toHaveLength(1);
+    expect(result[0].element).toBeNull();
     expect(result[0].title).toBe("Input has no associated label");
   });
 
@@ -31,6 +33,7 @@ describe("mapIssues", () => {
     ];
     const result = mapIssues(detected);
     expect(result).toHaveLength(1);
+    expect(result[0].element).toBeNull();
     expect(result[0].title).toBe("Button has no accessible name");
     expect(result[0].severity).toBe("medium");
   });
