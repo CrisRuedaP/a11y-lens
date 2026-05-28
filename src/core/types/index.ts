@@ -15,6 +15,7 @@ export interface DetectedIssue {
 export interface ExplainedIssue {
   issueId: string;
   pattern: Pattern;
+  element: Element | null;
   title: string;
   // Previously reserved, now active
   what: string;
