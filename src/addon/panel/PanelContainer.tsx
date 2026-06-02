@@ -49,7 +49,7 @@ function derivePattern(storyId: string): Pattern {
 const SEVERITY_ORDER: Record<ExplainedIssue["severity"], number> = { high: 0, medium: 1, low: 2 };
 
 function sortBySeverity(issues: ExplainedIssue[]): ExplainedIssue[] {
-  return [...issues].sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]);
+  return issues.toSorted((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]);
 }
 
 function buildStatusText(issues: ExplainedIssue[], pattern: Pattern): string | null {
