@@ -1,6 +1,7 @@
 import React from "react";
 import type { AccessibilitySnapshot, ExplainedIssue, Pattern, PanelProps } from "../../core/types";
 import { patternExpectations } from "../../core/patterns/expectations";
+import { getSelector } from "../../core/utils/getSelector";
 import styles from "./Panel.module.css";
 
 export type { AccessibilitySnapshot, ExplainedIssue, Pattern, PanelProps };
@@ -91,16 +92,28 @@ function AccessibilitySnapshotSection({ snapshot, pattern }: { snapshot: Accessi
 
 // ── ExplainedIssueList ────────────────────────────────────────────────────────
 
-function ExplainedIssueCard({ issue }: { issue: ExplainedIssue }) {
+function ExplainedIssueCard({
+  issue,
+  onHighlight,
+}: {
+  issue: ExplainedIssue;
+  onHighlight?: (selector: string) => void;
+}) {
   const severityBarClass = {
     high: styles.severityHigh,
     medium: styles.severityMedium,
     low: styles.severityLow,
   }[issue.severity];
 
+  const handleMouseEnter = () => {
+    if (issue.element && onHighlight) {
+      onHighlight(getSelector(issue.element));
+    }
+  };
+
   return (
     <li className={styles.issueCard}>
-      <div className={styles.issueHeader}>
+      <div className={styles.issueHeader} onMouseEnter={handleMouseEnter}>
         <div className={`${styles.severityBar} ${severityBarClass}`} />
         <div className={styles.issueHeaderContent}>
           <strong className={`${styles.issueTitle} ${issue.severity === "high" ? styles.issueTitleHigh : ""}`}>
@@ -132,16 +145,24 @@ function ExplainedIssueCard({ issue }: { issue: ExplainedIssue }) {
   );
 }
 
-function ExplainedIssueList({ issues }: { issues: ExplainedIssue[] }) {
+function ExplainedIssueList({
+  issues,
+  onHighlight,
+  onClear,
+}: {
+  issues: ExplainedIssue[];
+  onHighlight?: (selector: string) => void;
+  onClear?: () => void;
+}) {
   return (
-    <div className={styles.issuesSection}>
+    <div className={styles.issuesSection} onMouseLeave={onClear}>
       <div className={styles.sectionLabel}>Issues</div>
       {issues.length === 0 ? (
         <p className={styles.noIssues}>No issues found.</p>
       ) : (
         <ul className={styles.issueList}>
           {issues.map((issue) => (
-            <ExplainedIssueCard key={issue.issueId} issue={issue} />
+            <ExplainedIssueCard key={issue.issueId} issue={issue} onHighlight={onHighlight} />
           ))}
         </ul>
       )}
@@ -170,7 +191,16 @@ function PatternExpectations({ pattern }: { pattern: Pattern }) {
 
 // ── Panel ─────────────────────────────────────────────────────────────────────
 
-export function Panel({ componentName, pattern, issues, snapshot, statusText, impactSummary }: PanelProps) {
+export function Panel({
+  componentName,
+  pattern,
+  issues,
+  snapshot,
+  statusText,
+  impactSummary,
+  onHighlight,
+  onClear,
+}: PanelProps & { onHighlight?: (selector: string) => void; onClear?: () => void }) {
   return (
     <div className={styles.panel}>
       <SummaryHeader
@@ -181,7 +211,7 @@ export function Panel({ componentName, pattern, issues, snapshot, statusText, im
       />
       <ImpactBanner impactSummary={impactSummary} />
       <AccessibilitySnapshotSection snapshot={snapshot} pattern={pattern} />
-      <ExplainedIssueList issues={issues} />
+      <ExplainedIssueList issues={issues} onHighlight={onHighlight} onClear={onClear} />
       <PatternExpectations pattern={pattern} />
     </div>
   );

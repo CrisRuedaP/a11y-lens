@@ -191,6 +191,11 @@
   display: flex;
   align-items: stretch;
   border-bottom: 1px solid var(--a11y-lens-border);
+  cursor: default;
+}
+
+.issueHeader:hover {
+  background: rgba(240, 153, 123, 0.06);
 }
 
 .severityBar {
