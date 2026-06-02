@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useReducer } from "react";
 import { addons, useParameter } from "@storybook/manager-api";
 import { STORY_RENDERED } from "@storybook/core-events";
 import { EmptyState } from "./EmptyState";
@@ -8,6 +8,31 @@ import { getSnapshot } from "../../core/analyze/getSnapshot";
 import { detectIssues } from "../../core/analyze/detectIssues";
 import { mapIssues } from "../../core/explain/mapIssues";
 import type { AccessibilitySnapshot, ExplainedIssue, Pattern, PanelProps } from "../../core/types";
+
+type PanelState =
+  | { status: "idle" }
+  | { status: "analyzing" }
+  | { status: "ready"; props: PanelProps }
+  | { status: "error"; message: string };
+
+type PanelAction =
+  | { type: "STORY_CHANGE" }
+  | { type: "ANALYSIS_START" }
+  | { type: "ANALYSIS_COMPLETE"; props: PanelProps }
+  | { type: "ANALYSIS_ERROR"; message: string };
+
+function panelReducer(_state: PanelState, action: PanelAction): PanelState {
+  switch (action.type) {
+    case "STORY_CHANGE":
+      return { status: "idle" };
+    case "ANALYSIS_START":
+      return { status: "analyzing" };
+    case "ANALYSIS_COMPLETE":
+      return { status: "ready", props: action.props };
+    case "ANALYSIS_ERROR":
+      return { status: "error", message: action.message };
+  }
+}
 
 const VALID_PATTERNS = new Set<Pattern>(["button", "input", "dialog"]);
 
@@ -48,19 +73,20 @@ function buildImpactSummary(issues: ExplainedIssue[]): string | null {
 }
 
 export function PanelContainer() {
-  const [panelProps, setPanelProps] = useState<PanelProps | null>(null);
+  const [state, dispatch] = useReducer(panelReducer, { status: "idle" });
   const a11yLensParams = useParameter<{ pattern?: Pattern }>("a11yLens", {});
 
   useEffect(() => {
     const channel = addons.getChannel();
 
     const onStoryRendered = (storyId: string) => {
-      setPanelProps(null);
+      dispatch({ type: "STORY_CHANGE" });
       // 100ms lets the preview iframe finish rendering before we query the DOM
       setTimeout(() => {
+        dispatch({ type: "ANALYSIS_START" });
         const root = getStoryElement();
         if (!root) {
-          setPanelProps(null);
+          dispatch({ type: "ANALYSIS_ERROR", message: "Story root not found" });
           return;
         }
 
@@ -76,13 +102,16 @@ export function PanelContainer() {
             : issues[0]?.element) ?? root;
         const snapshot: AccessibilitySnapshot = getSnapshot(snapshotElement);
 
-        setPanelProps({
-          componentName: deriveComponentName(storyId),
-          pattern,
-          snapshot,
-          issues,
-          statusText: buildStatusText(issues, pattern),
-          impactSummary: buildImpactSummary(issues),
+        dispatch({
+          type: "ANALYSIS_COMPLETE",
+          props: {
+            componentName: deriveComponentName(storyId),
+            pattern,
+            snapshot,
+            issues,
+            statusText: buildStatusText(issues, pattern),
+            impactSummary: buildImpactSummary(issues),
+          },
         });
       }, 100);
     };
@@ -91,9 +120,9 @@ export function PanelContainer() {
     return () => channel.off(STORY_RENDERED, onStoryRendered);
   }, [a11yLensParams]);
 
-  if (!panelProps) {
-    return React.createElement(EmptyState, null);
+  if (state.status === "ready") {
+    return <Panel {...state.props} />;
   }
 
-  return <Panel {...panelProps} />;
+  return React.createElement(EmptyState, null);
 }
