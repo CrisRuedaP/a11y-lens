@@ -1,40 +1,9 @@
 import React from "react";
 import type { AccessibilitySnapshot, ExplainedIssue, Pattern, PanelProps } from "../../core/types";
 import { patternExpectations } from "../../core/patterns/expectations";
+import styles from "./Panel.module.css";
 
 export type { AccessibilitySnapshot, ExplainedIssue, Pattern, PanelProps };
-
-// ── Design tokens ─────────────────────────────────────────────────────────────
-
-const tokens = {
-  bg: "transparent",
-  bgSection: "rgba(128,128,128,0.05)",
-  border: "rgba(128,128,128,0.2)",
-  textPrimary: "inherit",
-  textSecondary: "inherit",
-  fontMono: "ui-monospace, 'Cascadia Code', 'Source Code Pro', monospace",
-  fontSans: "system-ui, -apple-system, sans-serif",
-  radius: "6px",
-  green: "#97C459",
-  coral: "#F0997B",
-};
-
-// ── Shared styles ─────────────────────────────────────────────────────────────
-
-const sectionStyle: React.CSSProperties = {
-  padding: "12px 16px",
-  borderBottom: `1px solid ${tokens.border}`,
-  fontFamily: tokens.fontSans,
-};
-
-const labelStyle: React.CSSProperties = {
-  fontSize: "10px",
-  fontWeight: 700,
-  letterSpacing: "0.08em",
-  textTransform: "uppercase",
-  color: tokens.textSecondary,
-  marginBottom: "4px",
-};
 
 // ── SummaryHeader ─────────────────────────────────────────────────────────────
 
@@ -49,30 +18,16 @@ function SummaryHeader({
   issueCount: number;
   statusText: string | null;
 }) {
-  const hasExplainedIssues = issueCount > 0;
-  const dotColor = hasExplainedIssues ? tokens.coral : tokens.green;
+  const hasIssues = issueCount > 0;
 
   return (
-    <div style={{ ...sectionStyle }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "6px" }}>
-        <span style={{ fontWeight: 500, fontSize: "13px", color: tokens.textPrimary }}>
-          {componentName}
-        </span>
-        <span style={{
-          fontSize: "11px",
-          fontWeight: 500,
-          padding: "2px 8px",
-          borderRadius: tokens.radius,
-          background: tokens.bgSection,
-          border: `1px solid ${tokens.border}`,
-          color: tokens.textSecondary,
-          fontFamily: tokens.fontMono,
-        }}>
-          {pattern}
-        </span>
+    <div className={styles.summaryHeader}>
+      <div className={styles.summaryHeaderRow}>
+        <span className={styles.componentName}>{componentName}</span>
+        <span className={styles.patternBadge}>{pattern}</span>
       </div>
-      <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "12px", color: tokens.textSecondary }}>
-        <span style={{ width: "7px", height: "7px", borderRadius: "50%", background: dotColor, flexShrink: 0, display: "inline-block" }} />
+      <div className={styles.statusRow}>
+        <span className={`${styles.statusDot} ${hasIssues ? styles.statusDotFail : styles.statusDotPass}`} />
         {statusText}
       </div>
     </div>
@@ -84,14 +39,8 @@ function SummaryHeader({
 function ImpactBanner({ impactSummary }: { impactSummary: string | null }) {
   if (!impactSummary) return null;
   return (
-    <div style={{
-      ...sectionStyle,
-      background: "rgba(240,153,123,0.08)",
-      borderBottom: `1px solid ${tokens.border}`,
-    }}>
-      <p style={{ margin: 0, fontSize: "12px", color: tokens.textSecondary }}>
-        {impactSummary}
-      </p>
+    <div className={styles.impactBanner}>
+      <p className={styles.impactText}>{impactSummary}</p>
     </div>
   );
 }
@@ -100,20 +49,18 @@ function ImpactBanner({ impactSummary }: { impactSummary: string | null }) {
 
 function SnapshotCell({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div>
-      <div style={labelStyle}>{label}</div>
-      <div style={{ fontSize: "12px", color: tokens.textPrimary }}>{children}</div>
+    <div className={styles.snapCell}>
+      <div className={styles.snapLabel}>{label}</div>
+      <div className={styles.snapValue}>{children}</div>
     </div>
   );
 }
 
 function Indicator({ pass, label }: { pass: boolean; label: string }) {
-  const color = pass ? tokens.green : tokens.coral;
-  const mark = pass ? "✓" : "✕";
   return (
-    <span style={{ color, fontSize: "11px" }}>
-      {mark}{" "}
-      <span style={{ fontSize: "12px" }}>{label}</span>
+    <span className={pass ? styles.indicatorPass : styles.indicatorFail}>
+      {pass ? "✓" : "✕"}{" "}
+      <span className={styles.indicatorLabel}>{label}</span>
     </span>
   );
 }
@@ -121,11 +68,11 @@ function Indicator({ pass, label }: { pass: boolean; label: string }) {
 function AccessibilitySnapshotSection({ snapshot, pattern }: { snapshot: AccessibilitySnapshot; pattern: Pattern }) {
   const showFocusable = pattern !== "dialog";
   return (
-    <div style={sectionStyle}>
-      <div style={labelStyle}>Accessibility snapshot</div>
-      <div style={{ display: "grid", gridTemplateColumns: showFocusable ? "1fr 1fr 1fr" : "1fr 1fr", gap: "12px", marginTop: "8px" }}>
+    <div className={styles.snapshotSection}>
+      <div className={styles.sectionLabel}>Accessibility snapshot</div>
+      <div className={`${styles.snapshotGrid} ${showFocusable ? styles.snapshotGrid3col : styles.snapshotGrid2col}`}>
         <SnapshotCell label="Role">
-          <span style={{ fontFamily: tokens.fontMono }}>{snapshot.role}</span>
+          <span className={styles.snapMono}>{snapshot.role}</span>
         </SnapshotCell>
         <SnapshotCell label="Accessible name">
           {snapshot.accessibleName !== null
@@ -142,53 +89,29 @@ function AccessibilitySnapshotSection({ snapshot, pattern }: { snapshot: Accessi
   );
 }
 
-// ── ExplainedIssueList ─────────────────────────────────────────────────────────────────
-
-const severityBarColor: Record<ExplainedIssue["severity"], string> = {
-  high: tokens.coral,
-  medium: "#FAC775",
-  low: tokens.border,
-};
-
-const severityTitleColor: Record<ExplainedIssue["severity"], string> = {
-  high: "#D85A30",
-  medium: tokens.textPrimary,
-  low: tokens.textPrimary,
-};
+// ── ExplainedIssueList ────────────────────────────────────────────────────────
 
 function ExplainedIssueCard({ issue }: { issue: ExplainedIssue }) {
+  const severityBarClass = {
+    high: styles.severityHigh,
+    medium: styles.severityMedium,
+    low: styles.severityLow,
+  }[issue.severity];
+
   return (
-    <li style={{
-      borderRadius: tokens.radius,
-      background: tokens.bgSection,
-      border: `1px solid ${tokens.border}`,
-      fontSize: "13px",
-      color: tokens.textPrimary,
-      overflow: "hidden",
-    }}>
-      {/* Header: severity bar + title + badge */}
-      <div style={{
-        display: "flex",
-        alignItems: "stretch",
-        borderBottom: `1px solid ${tokens.border}`,
-      }}>
-        <div style={{ width: "3px", flexShrink: 0, background: severityBarColor[issue.severity] }} />
-        <div style={{ padding: "10px 12px" }}>
-          <strong style={{ display: "block", fontSize: "13px", marginBottom: "4px", color: severityTitleColor[issue.severity] }}>{issue.title}</strong>
-          <span style={{
-            fontSize: "10px",
-            padding: "2px 7px",
-            borderRadius: tokens.radius,
-            background: tokens.bg,
-            border: `1px solid ${tokens.border}`,
-            color: tokens.textSecondary,
-          }}>
+    <li className={styles.issueCard}>
+      <div className={styles.issueHeader}>
+        <div className={`${styles.severityBar} ${severityBarClass}`} />
+        <div className={styles.issueHeaderContent}>
+          <strong className={`${styles.issueTitle} ${issue.severity === "high" ? styles.issueTitleHigh : ""}`}>
+            {issue.title}
+          </strong>
+          <span className={styles.affectedBadge}>
             affects {issue.affectedUsers.toLowerCase()}
           </span>
         </div>
       </div>
-      {/* Body: Experience, Why, Fix */}
-      <div style={{ padding: "10px 12px", display: "flex", flexDirection: "column", gap: "10px" }}>
+      <div className={styles.issueBody}>
         {(
           [
             ["Experience", issue.experience],
@@ -196,26 +119,13 @@ function ExplainedIssueCard({ issue }: { issue: ExplainedIssue }) {
           ] as [string, string][]
         ).map(([field, value]) => (
           <div key={field}>
-            <div style={{ ...labelStyle, marginBottom: "2px" }}>{field}</div>
-            <div style={{ fontSize: "12px", color: tokens.textPrimary }}>{value}</div>
+            <div className={styles.fieldLabel}>{field}</div>
+            <div className={styles.fieldText}>{value}</div>
           </div>
         ))}
-        <div>
-          <div style={{ ...labelStyle, marginBottom: "2px" }}>Fix</div>
-          <pre style={{
-            margin: 0,
-            padding: "8px",
-            fontFamily: tokens.fontMono,
-            fontSize: "11px",
-            whiteSpace: "pre-wrap",
-            wordBreak: "break-word",
-            color: tokens.textPrimary,
-            background: tokens.bg,
-            border: `1px solid ${tokens.border}`,
-            borderRadius: tokens.radius,
-          }}>
-            {issue.fix}
-          </pre>
+        <div className={styles.fixBlock}>
+          <div className={styles.fieldLabel}>Fix</div>
+          <pre className={styles.fixCode}>{issue.fix}</pre>
         </div>
       </div>
     </li>
@@ -224,12 +134,12 @@ function ExplainedIssueCard({ issue }: { issue: ExplainedIssue }) {
 
 function ExplainedIssueList({ issues }: { issues: ExplainedIssue[] }) {
   return (
-    <div style={sectionStyle}>
-      <div style={labelStyle}>Issues</div>
+    <div className={styles.issuesSection}>
+      <div className={styles.sectionLabel}>Issues</div>
       {issues.length === 0 ? (
-        <p style={{ margin: 0, fontSize: "13px", color: tokens.textSecondary }}>No issues found.</p>
+        <p className={styles.noIssues}>No issues found.</p>
       ) : (
-        <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: "8px" }}>
+        <ul className={styles.issueList}>
           {issues.map((issue) => (
             <ExplainedIssueCard key={issue.issueId} issue={issue} />
           ))}
@@ -244,12 +154,12 @@ function ExplainedIssueList({ issues }: { issues: ExplainedIssue[] }) {
 function PatternExpectations({ pattern }: { pattern: Pattern }) {
   const expectations = patternExpectations[pattern];
   return (
-    <div style={sectionStyle}>
-      <div style={labelStyle}>Expected behavior — {pattern}</div>
-      <ul style={{ margin: "6px 0 0", padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: "4px" }}>
+    <div className={styles.patternSection}>
+      <div className={styles.sectionLabel}>Expected behavior — {pattern}</div>
+      <ul className={styles.patternList}>
         {expectations.map((item) => (
-          <li key={item} style={{ display: "flex", gap: "8px", fontSize: "12px", color: tokens.textSecondary }}>
-            <span style={{ flexShrink: 0 }}>–</span>
+          <li key={item} className={styles.patternRow}>
+            <span className={styles.patternCheck}>–</span>
             <span>{item}</span>
           </li>
         ))}
@@ -262,11 +172,7 @@ function PatternExpectations({ pattern }: { pattern: Pattern }) {
 
 export function Panel({ componentName, pattern, issues, snapshot, statusText, impactSummary }: PanelProps) {
   return (
-    <div style={{
-      minHeight: "100%",
-      fontFamily: tokens.fontSans,
-      fontSize: "13px",
-    }}>
+    <div className={styles.panel}>
       <SummaryHeader
         componentName={componentName}
         pattern={pattern}

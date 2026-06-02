@@ -1,0 +1,303 @@
+/* ── Design tokens ────────────────────────────────────────────────────────── */
+
+:root {
+  --a11y-lens-coral: #F0997B;
+  --a11y-lens-green: #97C459;
+  --a11y-lens-coral-dark: #D85A30;
+  --a11y-lens-amber: #FAC775;
+  --a11y-lens-bg-section: rgba(128, 128, 128, 0.05);
+  --a11y-lens-border: rgba(128, 128, 128, 0.2);
+  --a11y-lens-font-sans: system-ui, -apple-system, sans-serif;
+  --a11y-lens-font-mono: ui-monospace, "Cascadia Code", "Source Code Pro", monospace;
+  --a11y-lens-radius: 6px;
+}
+
+/* ── Panel ────────────────────────────────────────────────────────────────── */
+
+.panel {
+  min-height: 100%;
+  font-family: var(--a11y-lens-font-sans);
+  font-size: 13px;
+}
+
+/* ── Shared section base ─────────────────────────────────────────────────── */
+
+.section {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--a11y-lens-border);
+  font-family: var(--a11y-lens-font-sans);
+}
+
+/* ── Section label (used in multiple sections) ───────────────────────────── */
+
+.sectionLabel {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: inherit;
+  margin-bottom: 4px;
+}
+
+/* ── SummaryHeader ───────────────────────────────────────────────────────── */
+
+.summaryHeader {
+  composes: section;
+}
+
+.summaryHeaderRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.componentName {
+  font-weight: 500;
+  font-size: 13px;
+  color: inherit;
+}
+
+.patternBadge {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: var(--a11y-lens-radius);
+  background: var(--a11y-lens-bg-section);
+  border: 1px solid var(--a11y-lens-border);
+  color: inherit;
+  font-family: var(--a11y-lens-font-mono);
+}
+
+.statusRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: inherit;
+}
+
+.statusDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.statusDotPass {
+  background: var(--a11y-lens-green);
+}
+
+.statusDotFail {
+  background: var(--a11y-lens-coral);
+}
+
+/* ── ImpactBanner ─────────────────────────────────────────────────────────── */
+
+.impactBanner {
+  composes: section;
+  background: rgba(240, 153, 123, 0.08);
+}
+
+.impactText {
+  margin: 0;
+  font-size: 12px;
+  color: inherit;
+}
+
+/* ── AccessibilitySnapshot ───────────────────────────────────────────────── */
+
+.snapshotSection {
+  composes: section;
+}
+
+.snapshotGrid {
+  display: grid;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.snapshotGrid2col {
+  grid-template-columns: 1fr 1fr;
+}
+
+.snapshotGrid3col {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+
+.snapCell {
+  /* layout container for snap label + value */
+}
+
+.snapLabel {
+  composes: sectionLabel;
+}
+
+.snapValue {
+  font-size: 12px;
+  color: inherit;
+}
+
+.snapMono {
+  font-family: var(--a11y-lens-font-mono);
+}
+
+.indicatorPass {
+  color: var(--a11y-lens-green);
+  font-size: 11px;
+}
+
+.indicatorFail {
+  color: var(--a11y-lens-coral);
+  font-size: 11px;
+}
+
+.indicatorLabel {
+  font-size: 12px;
+}
+
+/* ── ExplainedIssueList ──────────────────────────────────────────────────── */
+
+.issuesSection {
+  composes: section;
+}
+
+.noIssues {
+  margin: 0;
+  font-size: 13px;
+  color: inherit;
+}
+
+.issueList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.issueCard {
+  border-radius: var(--a11y-lens-radius);
+  background: var(--a11y-lens-bg-section);
+  border: 1px solid var(--a11y-lens-border);
+  font-size: 13px;
+  color: inherit;
+  overflow: hidden;
+}
+
+.issueHeader {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid var(--a11y-lens-border);
+}
+
+.severityBar {
+  width: 3px;
+  flex-shrink: 0;
+}
+
+.severityHigh {
+  background: var(--a11y-lens-coral);
+}
+
+.severityMedium {
+  background: var(--a11y-lens-amber);
+}
+
+.severityLow {
+  background: var(--a11y-lens-border);
+}
+
+.issueHeaderContent {
+  padding: 10px 12px;
+}
+
+.issueTitle {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 4px;
+  color: inherit;
+}
+
+.issueTitleHigh {
+  color: var(--a11y-lens-coral-dark);
+}
+
+.affectedBadge {
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: var(--a11y-lens-radius);
+  background: transparent;
+  border: 1px solid var(--a11y-lens-border);
+  color: inherit;
+}
+
+.issueBody {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fieldLabel {
+  composes: sectionLabel;
+  margin-bottom: 2px;
+}
+
+.fieldText {
+  font-size: 12px;
+  color: inherit;
+}
+
+.fixBlock {
+  /* wrapper for Fix label + code */
+}
+
+.fixCode {
+  margin: 0;
+  padding: 8px;
+  font-family: var(--a11y-lens-font-mono);
+  font-size: 11px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--a11y-lens-border);
+  border-radius: var(--a11y-lens-radius);
+}
+
+/* ── PatternExpectations ─────────────────────────────────────────────────── */
+
+.patternSection {
+  composes: section;
+}
+
+.patternList {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.patternRow {
+  display: flex;
+  gap: 8px;
+  font-size: 12px;
+  color: inherit;
+}
+
+.patternCheck {
+  flex-shrink: 0;
+}
+
+.patternCheckPass {
+  color: var(--a11y-lens-green);
+}
+
+.patternCheckFail {
+  color: var(--a11y-lens-coral);
+}
