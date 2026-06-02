@@ -9,7 +9,14 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
   },
-  "keywords": ["storybook", "accessibility", "a11y", "react", "addon", "wcag"],
+  "keywords": [
+    "storybook",
+    "accessibility",
+    "a11y",
+    "react",
+    "addon",
+    "wcag"
+  ],
   "author": "",
   "license": "MIT",
   "repository": {
@@ -24,6 +31,7 @@
     "@storybook/components": "^8.6.18",
     "@storybook/core-events": "^8.6.14",
     "@storybook/manager-api": "^8.6.0",
+    "@storybook/preview-api": "^8.6.18",
     "@storybook/react": "^8.6.0",
     "@storybook/react-vite": "^8.6.0",
     "@storybook/types": "^8.6.0",

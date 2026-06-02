@@ -8,6 +8,7 @@ import { getSnapshot } from "../../core/analyze/getSnapshot";
 import { detectIssues } from "../../core/analyze/detectIssues";
 import { mapIssues } from "../../core/explain/mapIssues";
 import type { AccessibilitySnapshot, ExplainedIssue, Pattern, PanelProps } from "../../core/types";
+import { A11Y_LENS_HIGHLIGHT, A11Y_LENS_CLEAR } from "../../core/types";
 
 type PanelState =
   | { status: "idle" }
@@ -76,10 +77,13 @@ export function PanelContainer() {
   const [state, dispatch] = useReducer(panelReducer, { status: "idle" });
   const a11yLensParams = useParameter<{ pattern?: Pattern }>("a11yLens", {});
 
-  useEffect(() => {
-    const channel = addons.getChannel();
+  const channel = addons.getChannel();
+  const onHighlight = (selector: string) => channel.emit(A11Y_LENS_HIGHLIGHT, selector);
+  const onClear = () => channel.emit(A11Y_LENS_CLEAR);
 
+  useEffect(() => {
     const onStoryRendered = (storyId: string) => {
+      channel.emit(A11Y_LENS_CLEAR);
       dispatch({ type: "STORY_CHANGE" });
       // 100ms lets the preview iframe finish rendering before we query the DOM
       setTimeout(() => {
@@ -118,10 +122,10 @@ export function PanelContainer() {
 
     channel.on(STORY_RENDERED, onStoryRendered);
     return () => channel.off(STORY_RENDERED, onStoryRendered);
-  }, [a11yLensParams]);
+  }, [a11yLensParams, channel]);
 
   if (state.status === "ready") {
-    return <Panel {...state.props} />;
+    return <Panel {...state.props} onHighlight={onHighlight} onClear={onClear} />;
   }
 
   return React.createElement(EmptyState, null);

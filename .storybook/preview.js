@@ -1,3 +1,5 @@
+import "../src/addon/preview/highlight";
+
 /** @type { import('@storybook/react-vite').Preview } */
 const preview = {
   parameters: {

@@ -1,3 +1,6 @@
+export const A11Y_LENS_HIGHLIGHT = "a11y-lens/highlight";
+export const A11Y_LENS_CLEAR = "a11y-lens/clear";
+
 export interface AccessibilitySnapshot {
   role: string;
   accessibleName: string | null;
