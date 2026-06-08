@@ -95,9 +95,11 @@ Add `"@crisruedap/a11y-lens"` to your `.storybook/main.js` addons array.
 ## Screenshots
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/CrisRuedaP/a11y-lens/main/docs/screenshots/panel-dialog.png" width="800" 
+  <img src="docs/screenshots/panel-dialog.png" width="800" 
     alt="A11y Lens panel showing an accessibility issue explanation for a dialog component" />
 </p>
+
+> If the image doesn't load, [view it on GitHub](https://github.com/CrisRuedaP/a11y-lens#screenshots).
 
 ## Roadmap
 
