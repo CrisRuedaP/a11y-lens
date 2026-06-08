@@ -1,7 +1,6 @@
 import React from "react";
 import type { AccessibilitySnapshot, ExplainedIssue, Pattern, PanelProps } from "../../core/types";
 import { patternExpectations } from "../../core/patterns/expectations";
-import { getSelector } from "../../core/utils/getSelector";
 import styles from "./Panel.module.css";
 
 export type { AccessibilitySnapshot, ExplainedIssue, Pattern, PanelProps };
@@ -106,8 +105,8 @@ function ExplainedIssueCard({
   }[issue.severity];
 
   const handleMouseEnter = () => {
-    if (issue.element && onHighlight) {
-      onHighlight(getSelector(issue.element));
+    if (issue.uid && onHighlight) {
+      onHighlight(issue.uid);
     }
   };
 

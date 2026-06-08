@@ -22,8 +22,8 @@ function clearHighlight(): void {
 
 const channel = addons.getChannel();
 
-channel.on(A11Y_LENS_HIGHLIGHT, (selector: string) => {
-  const el = document.querySelector(selector);
+channel.on(A11Y_LENS_HIGHLIGHT, (uid: string) => {
+  const el = document.querySelector(`[data-a11y-lens-uid="${uid}"]`);
   if (el instanceof HTMLElement) applyHighlight(el);
 });
 

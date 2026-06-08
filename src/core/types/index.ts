@@ -13,12 +13,14 @@ export interface DetectedIssue {
   issueId: string;
   pattern: Pattern;
   element: Element | null;
+  uid: string;
 }
 
 export interface ExplainedIssue {
   issueId: string;
   pattern: Pattern;
   element: Element | null;
+  uid: string;
   title: string;
   // Previously reserved, now active
   what: string;
