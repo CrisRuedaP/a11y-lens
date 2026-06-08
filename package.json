@@ -1,5 +1,5 @@
 {
-  "name": "a11y-lens",
+  "name": "@crisruedap/a11y-lens",
   "version": "1.0.0",
   "description": "A Storybook addon that explains accessibility issues with human impact — who is affected, what they experience, and how to fix it",
   "main": "./dist/preset.js",

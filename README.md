@@ -83,7 +83,7 @@ Switch between broken and fixed stories to see the analysis update.
 ## Installation (npm) — coming soon
 
 ```bash
-pnpm add -D a11y-lens
+pnpm add -D @crisruedap/a11y-lens
 ```
 
 Add `"a11y-lens"` to your `.storybook/main.js` addons array.
