@@ -67,7 +67,7 @@ a11y-lens focuses on how those elements are actually experienced by users.
 For example, a button with only an emoji or an input that relies on placeholder text
 may technically pass automated checks, but still create confusion for screen reader users.
 
-## Running locally
+## Installation (from source)
 
 ```bash
 git clone https://github.com/CrisRuedaP/a11y-lens
@@ -80,6 +80,14 @@ Open Storybook at localhost:6006 and navigate to any story.
 The A11y Lens tab appears in the addon panel.
 Switch between broken and fixed stories to see the analysis update.
 
+## Installation (npm) — coming soon
+
+```bash
+pnpm add -D a11y-lens
+```
+
+Add `"a11y-lens"` to your `.storybook/main.js` addons array.
+
 ## Screenshots
 
 <p align="center">
@@ -89,18 +97,14 @@ Switch between broken and fixed stories to see the analysis update.
 
 ## Roadmap
 
-Core UX improvements:
-
-- Highlight affected element in preview (close the loop: panel → element)
-- Improve multi-issue handling and prioritization
-
-Product direction:
-
-- Publish as a proper Storybook addon (npm)
+Next:
 - Context-aware dynamic fix suggestions
+- Multi-issue grouping per element
+
+Architecture:
+- Move analysis logic to preview for direct DOM access
 
 Explorations:
-
 - Screen reader simulation
 - Visual impairment simulations
 
@@ -113,4 +117,4 @@ Explorations:
 
 ## License
 
-MIT
+[MIT](LICENSE)

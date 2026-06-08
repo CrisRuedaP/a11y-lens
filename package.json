@@ -2,12 +2,48 @@
   "name": "a11y-lens",
   "version": "1.0.0",
   "description": "A Storybook addon that explains accessibility issues with human impact — who is affected, what they experience, and how to fix it",
-  "main": "index.js",
+  "main": "./dist/preset.js",
+  "module": "./dist/preset.mjs",
+  "types": "./dist/preset.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/preset.d.ts",
+      "require": "./dist/preset.js",
+      "import": "./dist/preset.mjs"
+    },
+    "./manager": {
+      "types": "./dist/manager.d.ts",
+      "require": "./dist/manager.js",
+      "import": "./dist/manager.mjs"
+    },
+    "./preview": {
+      "types": "./dist/preview.d.ts",
+      "require": "./dist/preview.js",
+      "import": "./dist/preview.mjs"
+    },
+    "./preset": {
+      "types": "./dist/preset.d.ts",
+      "require": "./dist/preset.js",
+      "import": "./dist/preset.mjs"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
+    "build": "tsup",
+    "prepublishOnly": "pnpm build",
     "test": "vitest",
     "test:ui": "vitest --ui",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0",
+    "storybook": "^8.0.0"
   },
   "keywords": [
     "storybook",
@@ -37,6 +73,7 @@
     "@storybook/types": "^8.6.0",
     "@testing-library/jest-dom": "^6.0.0",
     "@testing-library/react": "^16.0.0",
+    "@types/node": "^25.9.2",
     "@types/react": "^18.0.0",
     "@types/react-dom": "^18.0.0",
     "@vitest/ui": "^2.0.0",
@@ -44,6 +81,7 @@
     "react": "^18.0.0",
     "react-dom": "^18.0.0",
     "storybook": "^8.6.0",
+    "tsup": "^8.5.1",
     "typescript": "^5.0.0",
     "vite": "^5.0.0",
     "vitest": "^2.0.0"
