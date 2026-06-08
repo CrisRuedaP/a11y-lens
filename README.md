@@ -13,7 +13,7 @@ a compliance checklist. They output messages like
 but easy to deprioritize.
 
 The 2026 WebAIM Million report found that 95.9% of the top 1,000,000
-homepages have detectable WCAG failures ([source](https://webaim.org/projects/million/)). The problem is not that
+homepages have detectable WCAG failures ([WebAIM Million Report](https://webaim.org/projects/million/)). The problem is not that
 developers don't know how to fix issues. The problem is prioritization.
 
 a11y-lens addresses this by making the human cost visible
@@ -35,6 +35,7 @@ Example panel entry for a dialog with no accessible name:
 **Experience:** When the dialog opens, the screen reader announces "dialog" and moves focus inside — but doesn't say what it's about. Users lose the context they need before interacting.  
 **Why it matters:** Without a name, users don't know what the dialog is about before interacting with it.  
 **Fix:**
+
 ```jsx
 <dialog aria-labelledby="dialog-title">
   <h2 id="dialog-title">Confirm deletion</h2>
@@ -101,13 +102,16 @@ Add `"@crisruedap/a11y-lens"` to your `.storybook/main.js` addons array.
 ## Roadmap
 
 Next:
+
 - Context-aware dynamic fix suggestions
 - Multi-issue grouping per element
 
 Architecture:
+
 - Move analysis logic to preview for direct DOM access
 
 Explorations:
+
 - Screen reader simulation
 - Visual impairment simulations
 
