@@ -1,5 +1,6 @@
 import type { DetectedIssue, Pattern } from "../types";
 import { hasUsefulName } from "../utils/hasUsefulName";
+import { clearRegistry, registerElement } from "../utils/elementRegistry";
 
 const hasAlphanumeric = (text: string) => /[a-z0-9]/i.test(text);
 
@@ -35,13 +36,15 @@ function hasAccessibleLabel(input: Element): boolean {
 }
 
 export function detectIssues(root: Element, pattern: Pattern): DetectedIssue[] {
+  clearRegistry();
   const issues: DetectedIssue[] = [];
   const seen = new Set<string>();
 
   const add = (issueId: string, element: Element | null) => {
     if (!seen.has(issueId)) {
       seen.add(issueId);
-      issues.push({ issueId, pattern, element });
+      const uid = element ? registerElement(element) : "";
+      issues.push({ issueId, pattern, element, uid });
     }
   };
 

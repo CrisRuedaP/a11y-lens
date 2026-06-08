@@ -9,7 +9,7 @@ describe("mapIssues", () => {
 
   it("maps dialog missing-accessible-name to correct title", () => {
     const detected: DetectedIssue[] = [
-      { issueId: "missing-accessible-name", pattern: "dialog", element: null },
+      { issueId: "missing-accessible-name", pattern: "dialog", element: null, uid: "" },
     ];
     const result = mapIssues(detected);
     expect(result).toHaveLength(1);
@@ -19,7 +19,7 @@ describe("mapIssues", () => {
 
   it("maps input missing-label to correct title", () => {
     const detected: DetectedIssue[] = [
-      { issueId: "missing-label", pattern: "input", element: null },
+      { issueId: "missing-label", pattern: "input", element: null, uid: "" },
     ];
     const result = mapIssues(detected);
     expect(result).toHaveLength(1);
@@ -29,7 +29,7 @@ describe("mapIssues", () => {
 
   it("maps button missing-accessible-name to correct title and medium severity", () => {
     const detected: DetectedIssue[] = [
-      { issueId: "missing-accessible-name", pattern: "button", element: null },
+      { issueId: "missing-accessible-name", pattern: "button", element: null, uid: "" },
     ];
     const result = mapIssues(detected);
     expect(result).toHaveLength(1);
