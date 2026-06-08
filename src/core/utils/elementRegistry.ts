@@ -8,9 +8,6 @@ export function registerElement(el: Element): string {
   return uid;
 }
 
-export function getElement(uid: string): Element | null {
-  return registry.get(uid) ?? null;
-}
 
 export function clearRegistry(): void {
   for (const el of registry.values()) {
