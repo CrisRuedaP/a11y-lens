@@ -1,8 +1,6 @@
 # a11y-lens
 
 This is an early-stage project exploring a different approach to accessibility in Storybook.
-It is not published to npm yet.
-
 Instead of just reporting violations, a11y-lens explains them:
 who is affected, what the experience is like, why it matters,
 and how to fix it.
@@ -15,7 +13,7 @@ a compliance checklist. They output messages like
 but easy to deprioritize.
 
 The 2026 WebAIM Million report found that 95.9% of the top 1,000,000
-homepages have detectable WCAG failures. The problem is not that
+homepages have detectable WCAG failures ([source](https://webaim.org/projects/million/)). The problem is not that
 developers don't know how to fix issues. The problem is prioritization.
 
 a11y-lens addresses this by making the human cost visible
@@ -46,10 +44,9 @@ Example panel entry for a dialog with no accessible name:
 
 ## When to use it
 
-At the moment, this is a local prototype.
-
-The intended use is during component development in Storybook,
-where it can provide immediate, contextual feedback on accessibility issues.
+During component development in Storybook.
+a11y-lens provides immediate, contextual feedback on accessibility
+issues as you build — before they reach production.
 
 ## Supported patterns
 
@@ -67,6 +64,12 @@ a11y-lens focuses on how those elements are actually experienced by users.
 For example, a button with only an emoji or an input that relies on placeholder text
 may technically pass automated checks, but still create confusion for screen reader users.
 
+## Current limitations
+
+- Supports Button, Input, and Dialog patterns only
+- Issue explanations are rule-based and not yet context-aware
+- Focused on Storybook development workflows
+
 ## Installation (from source)
 
 ```bash
@@ -80,13 +83,13 @@ Open Storybook at localhost:6006 and navigate to any story.
 The A11y Lens tab appears in the addon panel.
 Switch between broken and fixed stories to see the analysis update.
 
-## Installation (npm) — coming soon
+## Installation (npm)
 
 ```bash
 pnpm add -D @crisruedap/a11y-lens
 ```
 
-Add `"a11y-lens"` to your `.storybook/main.js` addons array.
+Add `"@crisruedap/a11y-lens"` to your `.storybook/main.js` addons array.
 
 ## Screenshots
 
