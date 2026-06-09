@@ -35,6 +35,12 @@ function hasAccessibleLabel(input: Element): boolean {
   return false;
 }
 
+function elementPattern(el: Element): Pattern {
+  if (el.matches('dialog, [role="dialog"]')) return "dialog";
+  if (el.matches("input, select, textarea")) return "input";
+  return "button";
+}
+
 export function detectIssues(root: Element, pattern: Pattern): DetectedIssue[] {
   clearRegistry();
   const issues: DetectedIssue[] = [];
@@ -44,7 +50,8 @@ export function detectIssues(root: Element, pattern: Pattern): DetectedIssue[] {
     if (!seen.has(issueId)) {
       seen.add(issueId);
       const uid = element ? registerElement(element) : "";
-      issues.push({ issueId, pattern, element, uid });
+      const issuePattern = element ? elementPattern(element) : pattern;
+      issues.push({ issueId, pattern: issuePattern, element, uid });
     }
   };
 
