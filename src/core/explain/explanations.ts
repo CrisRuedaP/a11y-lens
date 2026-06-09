@@ -48,7 +48,10 @@ const EXPLANATIONS: Record<string, ExplanationEntry> = {
   <p>This action cannot be undone.</p>
   <button>Delete</button>
   <button>Cancel</button>
-</div>`,
+</div>
+{/* ⚠️ aria-modal="true" does not trap focus automatically.
+    You must implement focus trap in JavaScript, or use the
+    native <dialog> element which handles this natively. */}`,
     severity: "high",
   },
   "input:missing-label": {

@@ -55,12 +55,8 @@ function sortBySeverity(issues: ExplainedIssue[]): ExplainedIssue[] {
 
 function buildStatusText(issues: ExplainedIssue[], pattern: Pattern): string | null {
   if (issues.length === 0) return "No issues found";
-  if (issues.length === 1) {
-    if (pattern === "dialog") return "1 issue making this dialog unusable for screen reader users";
-    if (pattern === "input") return "1 issue preventing this field from being identified";
-    return "1 issue affecting screen reader users";
-  }
-  return `${issues.length} issues found`;
+  if (issues.length === 1) return `1 accessibility issue found in this ${pattern}`;
+  return `${issues.length} accessibility issues found in this ${pattern}`;
 }
 
 function buildImpactSummary(issues: ExplainedIssue[]): string | null {
