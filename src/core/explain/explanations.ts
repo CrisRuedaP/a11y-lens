@@ -10,7 +10,20 @@ type ExplanationEntry = {
   severity: "high" | "medium" | "low";
 };
 
-const EXPLANATIONS: Record<string, ExplanationEntry> = {
+type ExplanationKey =
+  `${"button" | "dialog" | "input"}:${"missing-accessible-name" | "missing-label" | "non-focusable-interactive"}`;
+
+const FALLBACK: ExplanationEntry = {
+  title: "Accessibility issue detected",
+  what: "This element has an accessibility issue.",
+  affectedUsers: "Assistive technology users",
+  experience: "Users relying on assistive technology may be unable to interact with this element.",
+  why: "Elements must be accessible to all users regardless of how they navigate.",
+  fix: "",
+  severity: "medium",
+};
+
+const EXPLANATIONS: Record<ExplanationKey, ExplanationEntry> = {
   "button:missing-accessible-name": {
     title: "Button has no accessible name",
     what: "This button has no accessible name.",
@@ -26,6 +39,33 @@ const EXPLANATIONS: Record<string, ExplanationEntry> = {
 // Button with visible text — the content is already the label
 <button>Save changes</button>`,
     severity: "medium",
+  },
+  "button:missing-label": FALLBACK,
+  "button:non-focusable-interactive": {
+    title: "Interactive element cannot receive keyboard focus",
+    what: "This interactive element cannot receive keyboard focus.",
+    affectedUsers: "Keyboard-only users and screen reader users",
+    experience:
+      "Pressing Tab skips this element entirely. It cannot be reached or activated without a mouse.",
+    why: "If an element cannot be reached with the keyboard, it is effectively inaccessible.",
+    fix: `// Preferred: native <button> — focusable and activatable by default
+<button onClick={handleClick}>Delete item</button>
+
+// Alternative: div fallback — must add role, tabIndex, and keyboard handling
+<div
+  role="button"
+  tabIndex={0}
+  onClick={handleClick}
+  onKeyDown={(e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      handleClick();
+    }
+  }}
+>
+  Delete item
+</div>`,
+    severity: "high",
   },
   "dialog:missing-accessible-name": {
     title: "Dialog has no accessible name",
@@ -54,6 +94,9 @@ const EXPLANATIONS: Record<string, ExplanationEntry> = {
     native <dialog> element which handles this natively. */}`,
     severity: "high",
   },
+  "dialog:missing-label": FALLBACK,
+  "dialog:non-focusable-interactive": FALLBACK,
+  "input:missing-accessible-name": FALLBACK,
   "input:missing-label": {
     title: "Input has no associated label",
     what: "This input has no associated label.",
@@ -69,44 +112,15 @@ const EXPLANATIONS: Record<string, ExplanationEntry> = {
 <input type="email" aria-label="Email address" />`,
     severity: "high",
   },
-  "button:non-focusable-interactive": {
-    title: "Interactive element cannot receive keyboard focus",
-    what: "This interactive element cannot receive keyboard focus.",
-    affectedUsers: "Keyboard-only users and screen reader users",
-    experience:
-      "Pressing Tab skips this element entirely. It cannot be reached or activated without a mouse.",
-    why: "If an element cannot be reached with the keyboard, it is effectively inaccessible.",
-    fix: `// Preferred: native <button> — focusable and activatable by default
-<button onClick={handleClick}>Delete item</button>
-
-// Alternative: div fallback — must add role, tabIndex, and keyboard handling
-<div
-  role="button"
-  tabIndex={0}
-  onClick={handleClick}
-  onKeyDown={(e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      handleClick();
-    }
-  }}
->
-  Delete item
-</div>`,
-    severity: "high",
-  },
-};
-
-const FALLBACK: ExplanationEntry = {
-  title: "Accessibility issue detected",
-  what: "This element has an accessibility issue.",
-  affectedUsers: "Assistive technology users",
-  experience: "Users relying on assistive technology may be unable to interact with this element.",
-  why: "Elements must be accessible to all users regardless of how they navigate.",
-  fix: "",
-  severity: "medium",
+  "input:non-focusable-interactive": FALLBACK,
 };
 
 export function getExplanation(pattern: Pattern, issueId: string): ExplanationEntry {
-  return EXPLANATIONS[`${pattern}:${issueId}`] ?? FALLBACK;
+  const key = `${pattern}:${issueId}`;
+  const result = (EXPLANATIONS as Record<string, ExplanationEntry | undefined>)[key];
+  if (result === undefined) {
+    console.warn(`[a11y-lens] No explanation found for "${key}". Using fallback.`);
+    return FALLBACK;
+  }
+  return result;
 }
