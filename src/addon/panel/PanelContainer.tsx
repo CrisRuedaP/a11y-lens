@@ -42,10 +42,6 @@ function deriveComponentName(storyId: string): string {
   return segment.charAt(0).toUpperCase() + segment.slice(1);
 }
 
-function derivePattern(storyId: string): Pattern {
-  const segment = storyId.split("-")[0] as Pattern;
-  return VALID_PATTERNS.has(segment) ? segment : "button";
-}
 
 const SEVERITY_ORDER: Record<ExplainedIssue["severity"], number> = { high: 0, medium: 1, low: 2 };
 
@@ -90,7 +86,17 @@ export function PanelContainer() {
           return;
         }
 
-        const pattern = a11yLensParams?.pattern ?? derivePattern(storyId);
+        const explicitPattern = a11yLensParams?.pattern;
+        const segment = storyId.split("-")[0] as Pattern;
+        const derivedPattern = VALID_PATTERNS.has(segment) ? segment : null;
+        const pattern = explicitPattern ?? derivedPattern ?? "button";
+        const patternFallback = !explicitPattern && !derivedPattern;
+        if (patternFallback) {
+          console.warn(
+            `[a11y-lens] Could not determine pattern for "${storyId}". ` +
+            `Falling back to "button". Add parameters.a11yLens.pattern to your story.`
+          );
+        }
         const detected = detectIssues(root, pattern);
         const issues: ExplainedIssue[] = sortBySeverity(mapIssues(detected));
 
@@ -107,6 +113,7 @@ export function PanelContainer() {
           props: {
             componentName: deriveComponentName(storyId),
             pattern,
+            patternFallback,
             snapshot,
             issues,
             statusText: buildStatusText(issues, pattern),
