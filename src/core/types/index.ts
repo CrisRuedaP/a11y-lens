@@ -34,6 +34,7 @@ export interface ExplainedIssue {
 export interface PanelProps {
   componentName: string;
   pattern: Pattern;
+  patternFallback: boolean;
   issues: ExplainedIssue[];
   snapshot: AccessibilitySnapshot;
   statusText: string | null;

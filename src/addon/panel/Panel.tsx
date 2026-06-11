@@ -10,11 +10,13 @@ export type { AccessibilitySnapshot, ExplainedIssue, Pattern, PanelProps };
 function SummaryHeader({
   componentName,
   pattern,
+  patternFallback,
   issueCount,
   statusText,
 }: {
   componentName: string;
   pattern: Pattern;
+  patternFallback: boolean;
   issueCount: number;
   statusText: string | null;
 }) {
@@ -30,6 +32,11 @@ function SummaryHeader({
         <span className={`${styles.statusDot} ${hasIssues ? styles.statusDotFail : styles.statusDotPass}`} />
         {statusText}
       </div>
+      {patternFallback && (
+        <p className={styles.patternFallbackNote}>
+          Could not detect pattern — using &ldquo;button&rdquo; as default. Add a11yLens.pattern for correct analysis.
+        </p>
+      )}
     </div>
   );
 }
@@ -193,6 +200,7 @@ function PatternExpectations({ pattern }: { pattern: Pattern }) {
 export function Panel({
   componentName,
   pattern,
+  patternFallback,
   issues,
   snapshot,
   statusText,
@@ -205,6 +213,7 @@ export function Panel({
       <SummaryHeader
         componentName={componentName}
         pattern={pattern}
+        patternFallback={patternFallback}
         issueCount={issues.length}
         statusText={statusText}
       />
