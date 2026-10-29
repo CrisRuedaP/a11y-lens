@@ -76,9 +76,14 @@ may technically pass automated checks, but still create confusion for screen rea
 ```bash
 git clone https://github.com/CrisRuedaP/a11y-lens
 cd a11y-lens
+nvm install
+nvm use
 pnpm install
 pnpm storybook
 ```
+
+The project uses Node.js 26.13.0 LTS (see `.nvmrc`). Keep your Node.js installation
+updated to receive security fixes.
 
 Open Storybook at localhost:6006 and navigate to any story.
 The A11y Lens tab appears in the addon panel.
